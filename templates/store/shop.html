@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Shop — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <h1 class="page-title">Shop</h1>
+
+  <!-- Search -->
+  <div style="margin-bottom:2rem">
+    <form method="get" action="{% url 'shop' %}">
+      <div class="input-group" style="max-width:600px">
+        <span class="input-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </span>
+        <input name="search" value="{{ search }}" type="text" class="form-control" placeholder="Search for groceries, fashion, gadgets..."
+          style="padding-left:2.75rem;height:48px;font-size:1rem;border-radius:12px">
+        {% if search %}<button type="button" class="input-clear" onclick="this.closest('form').querySelector('[name=search]').value='';this.closest('form').submit()">✕</button>{% endif %}
+      </div>
+      <!-- preserve other params -->
+      {% if current_category != 'all' %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+      {% if price_range != 'all' %}<input type="hidden" name="price" value="{{ price_range }}">{% endif %}
+      {% if sort_by != 'default' %}<input type="hidden" name="sort" value="{{ sort_by }}">{% endif %}
+    </form>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-bottom:1rem;align-items:center">
+    <button class="btn btn-outline btn-sm filter-toggle" id="filterToggle">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+      Filters
+    </button>
+  </div>
+
+  <div class="shop-layout">
+    <!-- Sidebar -->
+    <aside class="shop-sidebar sidebar-hidden" id="shopSidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Category</div>
+        <a href="{% url 'shop' %}{% if search %}?search={{ search }}{% endif %}" class="sidebar-btn {% if current_category == 'all' %}active{% endif %}">All</a>
+        {% for cat in categories %}
+        <a href="{% url 'shop' %}?category={{ cat.slug }}{% if search %}&search={{ search }}{% endif %}" class="sidebar-btn {% if current_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Price Range</div>
+        {% with base_url=request.path %}
+        <a href="?{% if current_category != 'all' %}category={{ current_category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}sort={{ sort_by }}" class="sidebar-btn {% if price_range == 'all' %}active{% endif %}">All Prices</a>
+        <a href="?{% if current_category != 'all' %}category={{ current_category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}price=under10&sort={{ sort_by }}" class="sidebar-btn {% if price_range == 'under10' %}active{% endif %}">Under $10</a>
+        <a href="?{% if current_category != 'all' %}category={{ current_category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}price=10to30&sort={{ sort_by }}" class="sidebar-btn {% if price_range == '10to30' %}active{% endif %}">$10 – $30</a>
+        <a href="?{% if current_category != 'all' %}category={{ current_category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}price=over30&sort={{ sort_by }}" class="sidebar-btn {% if price_range == 'over30' %}active{% endif %}">Over $30</a>
+        {% endwith %}
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Sort By</div>
+        <form method="get" id="sortForm">
+          {% if current_category != 'all' %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+          {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+          {% if price_range != 'all' %}<input type="hidden" name="price" value="{{ price_range }}">{% endif %}
+          <select name="sort" class="form-control" onchange="document.getElementById('sortForm').submit()">
+            <option value="default" {% if sort_by == 'default' %}selected{% endif %}>Default</option>
+            <option value="price-asc" {% if sort_by == 'price-asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price-desc" {% if sort_by == 'price-desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+          </select>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Products -->
+    <div class="shop-main">
+      <p class="text-muted" style="margin-bottom:1rem;font-size:.875rem">{{ count }} product{{ count|pluralize }} found</p>
+      {% if products %}
+      <div class="products-grid" style="grid-template-columns:repeat(4,1fr)">
+        {% for product in products %}
+        {% include 'store/partials/product_card.html' %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <p style="font-size:1.125rem;color:var(--muted-foreground)">No products found matching your criteria.</p>
+        <a href="{% url 'shop' %}" class="btn btn-outline" style="margin-top:1rem">Clear Filters</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// On desktop, always show sidebar
+function checkSidebar(){
+  const sidebar = document.getElementById('shopSidebar');
+  if(window.innerWidth >= 769) sidebar.classList.remove('sidebar-hidden');
+  else sidebar.classList.add('sidebar-hidden');
+}
+checkSidebar();
+window.addEventListener('resize', checkSidebar);
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <a href="{% url 'shop' %}" class="back-link">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    Back to Shop
+  </a>
+
+  <div class="product-detail-grid">
+    <!-- Image Column -->
+    <div class="product-detail-img">
+      {% if product.get_image_url %}
+      <img src="{{ product.get_image_url }}" alt="{{ product.name }}">
+      {% else %}
+      <div style="width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; background:#f0f0f0; color:#ccc; font-size:1.5rem;">No Image</div>
+      {% endif %}
+    </div>
+
+    <!-- Info & Purchase Column -->
+    <div class="product-detail-info">
+      <div class="card" style="padding: 24px; border: none; background: transparent;">
+        <span class="category-tag">{{ product.category.name }}</span>
+        <h1 class="product-detail-title">{{ product.name }}</h1>
+        
+        <div class="stars" style="margin-top: 8px;">
+          {% for i in "12345" %}
+            {% if forloop.counter <= product.rating_stars %}
+              <svg class="star filled" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            {% else %}
+              <svg class="star empty" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            {% endif %}
+          {% endfor %}
+          <span class="text-muted" style="font-size:0.85rem;margin-left:8px;">{{ product.rating }} ({{ product.reviews_count }} reviews)</span>
+        </div>
+
+        <div class="product-price-large">
+          {{ product.price }}
+          {% if product.original_price %}
+            <span class="price-original" style="font-size:1.15rem; margin-left: 8px;">${{ product.original_price }}</span>
+            <span class="discount-badge" style="margin-left: 12px;">{{ product.discount_percent }}% OFF</span>
+          {% endif %}
+        </div>
+
+        <p class="product-desc" style="margin-top: 15px; color: #555; line-height: 1.6;">{{ product.description }}</p>
+      </div>
+
+      <div class="purchase-box">
+        <div style="display:flex; flex-direction: column; gap: 12px;">
+          <!-- Buy Now -->
+          <form action="{% url 'cart' %}" method="post" style="margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <input type="hidden" name="product_id" value="{{ product.pk }}">
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="redirect_checkout" value="true">
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; height: 52px; font-size: 1.1rem;">
+              Buy Now
+            </button>
+          </form>
+
+          <!-- Add to Cart -->
+          <button onclick="addToCart({{ product.pk }}, '{{ product.name|escapejs }}')" class="btn btn-accent btn-lg" style="width: 100%; height: 52px; font-size: 1.1rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            Add to Cart
+          </button>
+
+          <!-- Wishlist -->
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'wishlist_toggle' product.pk %}" style="margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn {% if product.pk in wishlist_product_ids %}btn-accent{% else %}btn-outline{% endif %}" style="width: 100%;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if product.pk in wishlist_product_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 22l7.8-8.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+              {% if product.pk in wishlist_product_ids %}In Wishlist{% else %}Save to Wishlist{% endif %}
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        <div class="trust-badges-inline">
+          <div class="trust-badge-mini">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Secure Payment</span>
+          </div>
+          <div class="trust-badge-mini">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Verified Quality</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <section style="margin-bottom:3rem">
+    <h2 class="section-title" style="margin-bottom:1.5rem">Customer Reviews</h2>
+    {% if reviews %}
+      {% for r in reviews %}
+      <div class="review-card">
+        <div class="review-header">
+          <div style="display:flex;align-items:center;gap:.75rem">
+            <span class="reviewer-name">{{ r.user_name }}</span>
+            <div class="stars">
+              {% for i in "12345" %}
+                {% if forloop.counter <= r.rating %}
+                  <svg class="star filled" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                {% else %}
+                  <svg class="star empty" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          <span class="review-date">{{ r.created_at|date:"Y-m-d" }}</span>
+        </div>
+        <p class="review-text">{{ r.comment }}</p>
+      </div>
+      {% endfor %}
+    {% else %}
+      {% if product.reviews_count %}
+        <p class="text-muted">No public review comments yet. Be the first to add one!</p>
+      {% else %}
+        <p class="text-muted">No reviews yet. Be the first!</p>
+      {% endif %}
+    {% endif %}
+
+    <!-- Submit Review -->
+    {% if user.is_authenticated %}
+    <div class="card" style="padding:1.5rem;margin-top:1.5rem">
+      <h3 style="font-weight:600;margin-bottom:1rem">{% if user_review %}Update Your Review{% else %}Write a Review{% endif %}</h3>
+      {% if user_review %}
+      <p class="text-muted" style="margin-bottom:1rem">You already have a review here. Submitting this form will update it.</p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Rating</label>
+          <select name="rating" class="form-control">
+            <option value="5" {% if review_rating == '5' %}selected{% endif %}>⭐⭐⭐⭐⭐ (5)</option>
+            <option value="4" {% if review_rating == '4' %}selected{% endif %}>⭐⭐⭐⭐ (4)</option>
+            <option value="3" {% if review_rating == '3' %}selected{% endif %}>⭐⭐⭐ (3)</option>
+            <option value="2" {% if review_rating == '2' %}selected{% endif %}>⭐⭐ (2)</option>
+            <option value="1" {% if review_rating == '1' %}selected{% endif %}>⭐ (1)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comment</label>
+          <textarea name="comment" class="form-control" placeholder="Share your experience...">{{ review_comment }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">{% if user_review %}Update Review{% else %}Submit Review{% endif %}</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="text-muted" style="margin-top:1rem">
+      <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="link-primary">Sign in</a> to leave a review.
+    </p>
+    {% endif %}
+  </section>
+
+  <!-- Related Products -->
+  {% if related %}
+  <section>
+    <h2 class="section-title" style="margin-bottom:1.5rem">Related Products</h2>
+    <div class="products-grid">
+      {% for product in related %}
+      {% include 'store/partials/product_card.html' %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

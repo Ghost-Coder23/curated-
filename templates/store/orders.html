@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <div class="account-layout">
+    <!-- Sidebar -->
+    {% include 'store/partials/account_sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="account-main">
+      <div class="section-header" style="margin-bottom: 24px;">
+        <h1 class="page-title" style="margin-bottom: 0;">My Orders</h1>
+        <a href="{% url 'shop' %}" class="btn btn-ghost btn-sm">Keep Shopping</a>
+      </div>
+
+      {% if orders %}
+      <div style="display:grid;gap:1.25rem">
+        {% for order in orders %}
+        <div class="account-card">
+          <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start; margin-bottom: 15px;">
+            <div>
+              <div style="font-weight:700; font-size: 1rem;">Order #{{ order.tracking_number }}</div>
+              <div class="text-muted" style="font-size:.8rem">Placed on {{ order.created_at|date:"N j, Y" }}</div>
+            </div>
+            <div style="display:flex; gap: 8px;">
+              <span style="background:var(--secondary);padding:.25rem .75rem;border-radius:2px;font-size:.7rem;font-weight:700;text-transform:uppercase; border: 1px solid var(--border);">{{ order.get_status_display }}</span>
+              <span style="background:{% if order.payment_status == 'paid' %}#f6ffed{% elif order.payment_status == 'failed' %}#fff1f0{% else %}#fffbe6{% endif %};color:{% if order.payment_status == 'paid' %}#52c41a{% elif order.payment_status == 'failed' %}#f5222d{% else %}#faad14{% endif %};padding:.25rem .75rem;border-radius:2px;font-size:.7rem;font-weight:700;text-transform:uppercase; border: 1px solid currentColor;">{{ order.get_payment_status_display }}</span>
+            </div>
+          </div>
+
+          <div style="background: #fafafa; padding: 15px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <div style="display: flex; gap: 30px;">
+              <div>
+                <div class="text-muted" style="font-size:.75rem; text-transform: uppercase; margin-bottom: 4px;">Items</div>
+                <div style="font-weight: 600;">{{ order.items.all|length }}</div>
+              </div>
+              <div>
+                <div class="text-muted" style="font-size:.75rem; text-transform: uppercase; margin-bottom: 4px;">Total Amount</div>
+                <div style="font-weight: 700; color: #e62e04;">${{ order.total|floatformat:2 }}</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <a href="{% url 'order_tracking' %}?tracking_number={{ order.tracking_number }}" class="btn btn-primary btn-sm">Track Order</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
+        <h2>No orders yet</h2>
+        <p class="text-muted" style="margin-bottom:1.5rem">Your completed purchases will show up here once you check out.</p>
+        <a href="{% url 'shop' %}" class="btn btn-accent">Browse Products</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

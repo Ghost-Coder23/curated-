@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Support Chat #{{ thread.reference_code }} — Curated{% endblock %}
+{% block content %}
+<div class="container page-section" style="max-width:980px">
+  <a href="{% url 'support' %}" class="back-link">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    Back to Support
+  </a>
+
+  <div class="support-thread-header card">
+    <div>
+      <div class="text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Support Chat</div>
+      <h1 style="font-size:1.75rem;font-weight:800;margin-top:.25rem">#{{ thread.reference_code }}</h1>
+      <p class="text-muted" style="margin-top:.5rem">{{ thread.subject }}</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.5rem">
+      <span class="support-status {% if thread.status == 'resolved' %}resolved{% elif thread.status == 'waiting_customer' %}waiting-customer{% else %}open{% endif %}">
+        {{ thread.get_status_display }}
+      </span>
+      <div class="support-thread-meta">Opened {{ thread.created_at|date:"N j, Y, g:i a" }}</div>
+      <div class="support-thread-meta">Last updated {{ thread.updated_at|date:"N j, Y, g:i a" }}</div>
+    </div>
+  </div>
+
+  {% if not can_access %}
+  <div class="card support-panel" style="margin-top:1.5rem">
+    <h2 class="section-heading">Verify Access</h2>
+    <p class="text-muted" style="font-size:.875rem;margin-bottom:1rem">Enter the same email address used to open this chat.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="lookup_chat">
+      <div class="form-grid">
+        <div class="form-group col-span-2">
+          <label class="form-label" for="{{ access_form.reference_code.id_for_label }}">Chat Code</label>
+          {{ access_form.reference_code }}
+          {% for error in access_form.reference_code.errors %}
+          <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="form-group col-span-2">
+          <label class="form-label" for="{{ access_form.email.id_for_label }}">Email</label>
+          {{ access_form.email }}
+          {% for error in access_form.email.errors %}
+          <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-accent" style="width:100%">Continue Chat</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="support-chat">
+    {% for reply in messages_list %}
+    <article class="support-message {% if reply.sender_role == 'admin' %}admin{% else %}customer{% endif %}">
+      <div class="support-message-meta">
+        {{ reply.sender_name }} · {{ reply.created_at|date:"N j, Y, g:i a" }}
+      </div>
+      <p>{{ reply.message|linebreaksbr }}</p>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="card support-panel" style="margin-top:1.5rem">
+    <h2 class="section-heading">{% if request.user.is_staff %}Reply as Curated{% else %}Send a Reply{% endif %}</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="reply">
+      {% if is_guest %}
+      <input type="hidden" name="email" value="{{ lookup_email }}">
+      {% endif %}
+      <div class="form-group">
+        <label class="form-label" for="{{ reply_form.message.id_for_label }}">Message</label>
+        {{ reply_form.message }}
+        {% for error in reply_form.message.errors %}
+        <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-accent">Send Reply</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

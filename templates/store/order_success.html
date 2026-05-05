@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Order Status — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <div class="empty-state" style="padding:5rem 1rem">
+    {% if order and order.payment_status == 'paid' %}
+    <div style="font-size:4rem;margin-bottom:1rem">✅</div>
+    <h1 style="font-size:2rem;font-weight:700;margin-bottom:.5rem">Payment Successful!</h1>
+    <p class="text-muted" style="margin-bottom:.5rem">Your order payment has been confirmed.</p>
+    {% else %}
+    <div style="font-size:4rem;margin-bottom:1rem">📲</div>
+    <h1 style="font-size:2rem;font-weight:700;margin-bottom:.5rem">Payment Request Sent!</h1>
+    <p class="text-muted" style="margin-bottom:.5rem">Please check your phone for the mobile money prompt.</p>
+    {% endif %}
+
+    {% if order %}
+    <p style="font-size:.875rem;font-weight:600;color:var(--primary);margin-bottom:1.5rem">Tracking #: {{ order.tracking_number }}</p>
+    <div style="margin:0 auto 1.5rem;max-width:420px;padding:1rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--secondary);text-align:left">
+      <div style="font-size:.75rem;color:var(--muted-foreground);margin-bottom:.25rem">Payment details</div>
+      <div class="text-muted" style="font-size:.875rem">Method: {{ order.get_payment_method_display }}</div>
+      <div class="text-muted" style="font-size:.875rem">Phone: {{ order.payment_phone|default:'Not provided' }}</div>
+      <div class="text-muted" style="font-size:.875rem">Status: {{ order.get_payment_status_display }}</div>
+    </div>
+    {% endif %}
+
+    <p class="text-muted" style="font-size:.875rem;margin-bottom:1.5rem">
+      Use your tracking number on the order tracking page if you want to review the full order timeline.
+    </p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+      {% if order %}
+      <a href="{% url 'order_tracking' %}?tracking_number={{ order.tracking_number }}&email={{ order.email|urlencode }}" class="btn btn-outline">Track Order</a>
+      {% else %}
+      <a href="{% url 'order_tracking' %}" class="btn btn-outline">Track Order</a>
+      {% endif %}
+      <a href="{% url 'shop' %}" class="btn btn-accent">Continue Shopping</a>
+      {% if order and order.payment_status != 'paid' %}
+      <a href="{% url 'paynow_return' %}?reference={{ order.tracking_number }}" class="btn btn-accent">Check Payment Status</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

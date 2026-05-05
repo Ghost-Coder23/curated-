@@ -1,0 +1,94 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} curated-admin-page{% endblock %}
+
+{% block content %}
+<div class="curated-admin-dashboard">
+  <!-- Hero Section -->
+  <section class="curated-admin-hero">
+    <div class="curated-admin-hero-copy">
+      <h1 class="curated-admin-title">Store Overview</h1>
+      <p class="curated-admin-text">Welcome back, {{ user.username }}. Here's what's happening with your store today.</p>
+    </div>
+    <div class="curated-admin-actions">
+      <a href="{% url 'admin:store_product_add' %}" class="btn btn-primary btn-sm">Add Product</a>
+      <a href="/" class="btn btn-outline btn-sm" target="_blank">View Site</a>
+    </div>
+  </section>
+
+  <!-- Metrics Grid -->
+  <section class="curated-admin-metrics">
+    <div class="curated-admin-metric">
+      <span class="metric-label">Total Orders</span>
+      <span class="metric-value">{{ dashboard_total_orders|default:"0" }}</span>
+    </div>
+    <div class="curated-admin-metric">
+      <span class="metric-label">Total Revenue</span>
+      <span class="metric-value">{{ dashboard_total_revenue|default:"$0.00" }}</span>
+    </div>
+    <div class="curated-admin-metric">
+      <span class="metric-label">Average Order</span>
+      <span class="metric-value">{{ dashboard_average_order_value|default:"$0.00" }}</span>
+    </div>
+    <div class="curated-admin-metric">
+      <span class="metric-label">Pending Chats</span>
+      <span class="metric-value">{{ dashboard_support_open_count|default:"0" }}</span>
+    </div>
+  </section>
+
+  <div class="curated-admin-grid">
+    <!-- Main Content Area -->
+    <div class="curated-admin-main">
+      <div class="curated-admin-card">
+        <h3 class="card-title">Recent Orders</h3>
+        {% if dashboard_recent_orders %}
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for order in dashboard_recent_orders %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #fafafa; border-radius: 8px; border: 1px solid #eee;">
+              <div>
+                <div style="font-weight: 700; color: #222;">#{{ order.tracking_number }}</div>
+                <div style="font-size: 0.8rem; color: #888;">{{ order.user.username|default:order.email }} • {{ order.created_at|date:"M d, Y" }}</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-weight: 800; color: var(--primary);">${{ order.total }}</div>
+                <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #666;">{{ order.get_status_display }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div style="margin-top: 20px; text-align: center;">
+            <a href="{% url 'admin:store_order_changelist' %}" style="font-size: 0.9rem; color: var(--primary); font-weight: 600;">View All Orders →</a>
+          </div>
+        {% else %}
+          <p style="text-align: center; color: #999; padding: 20px;">No recent orders found.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar Area -->
+    <div class="curated-admin-sidebar">
+      <div class="curated-admin-card">
+        <h3 class="card-title">Quick Links</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a href="{% url 'admin:store_product_changelist' %}" class="account-nav-item" style="padding: 10px; border-radius: 6px; text-decoration: none; color: #444; background: #fafafa; border: 1px solid #eee;">Manage Products</a>
+          <a href="{% url 'admin:store_category_changelist' %}" class="account-nav-item" style="padding: 10px; border-radius: 6px; text-decoration: none; color: #444; background: #fafafa; border: 1px solid #eee;">Categories</a>
+          <a href="{% url 'admin:store_order_changelist' %}" class="account-nav-item" style="padding: 10px; border-radius: 6px; text-decoration: none; color: #444; background: #fafafa; border: 1px solid #eee;">Orders & Sales</a>
+          <a href="{% url 'admin:store_contactmessage_changelist' %}" class="account-nav-item" style="padding: 10px; border-radius: 6px; text-decoration: none; color: #444; background: #fafafa; border: 1px solid #eee;">Support Tickets</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Original App List (Collapsed or Muted) -->
+  <div class="curated-admin-card" style="margin-top: 24px; opacity: 0.8;">
+    <h3 class="card-title" style="font-size: 0.9rem;">System Administration</h3>
+    {{ block.super }}
+  </div>
+</div>
+{% endblock %}

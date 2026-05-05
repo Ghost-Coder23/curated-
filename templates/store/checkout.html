@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <h1 class="page-title">Checkout</h1>
+  <div class="checkout-layout">
+    <div>
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:1rem">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <h2 class="section-heading">Contact</h2>
+        <div class="form-grid" style="margin-bottom:1.5rem">
+          <div class="form-group col-span-2">
+            <label class="form-label" for="{{ form.email.id_for_label }}">Email <span style="color:var(--danger)">*</span></label>
+            {{ form.email }}
+            {% if form.email.errors %}
+            <div class="text-danger" style="font-size:.85rem;margin-top:.35rem">{{ form.email.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.phone_number.id_for_label }}">Mobile Number <span style="color:var(--danger)">*</span></label>
+            {{ form.phone_number }}
+            <small class="text-muted">We will send the payment prompt to this number.</small>
+            {% if form.phone_number.errors %}
+            <div class="text-danger" style="font-size:.85rem;margin-top:.35rem">{{ form.phone_number.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.payment_method.id_for_label }}">Payment Method <span style="color:var(--danger)">*</span></label>
+            {{ form.payment_method }}
+            <small class="text-muted">Choose the wallet that matches your phone.</small>
+            {% if form.payment_method.errors %}
+            <div class="text-danger" style="font-size:.85rem;margin-top:.35rem">{{ form.payment_method.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <p class="text-muted" style="margin-bottom:1.25rem">
+          After you continue, PayNow will send a mobile money prompt to your phone. No shipping details are required.
+        </p>
+
+        <button type="submit" class="btn btn-accent" style="width:100%;height:52px;font-size:1.0625rem">
+          Send Payment Prompt
+        </button>
+      </form>
+    </div>
+
+    <div class="order-summary">
+      <h2 style="font-weight:700;font-size:1.125rem;margin-bottom:1rem">Order Summary</h2>
+      <div style="margin-bottom:1rem">
+        {% for item in items %}
+        <div class="order-row">
+          <span class="text-muted">{{ item.name }} × {{ item.quantity }}</span>
+          <span>${{ item.price|floatformat:2 }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="order-row order-total"><span>Total</span><span>${{ grand_total|floatformat:2 }}</span></div>
+      <div class="checkout-payments">
+        <div class="checkout-payments-heading">Accepted payment methods</div>
+        <p class="checkout-payments-copy text-muted">Choose the wallet that matches your phone to complete the prompt.</p>
+        {% include 'store/partials/payment_logos.html' %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

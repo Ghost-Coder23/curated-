@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Deals — Curated{% endblock %}
+{% block content %}
+<section class="section" style="background:var(--secondary);padding:3rem 0 2rem">
+  <div class="container">
+    <h1 style="font-size:2.25rem;font-weight:800">🔥 Hot Deals</h1>
+    <p class="text-muted" style="margin-top:.5rem">Limited-time offers on our most popular products.</p>
+  </div>
+</section>
+<div class="container section">
+  <div class="products-grid">
+    {% for product in products %}
+    {% include 'store/partials/product_card.html' %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

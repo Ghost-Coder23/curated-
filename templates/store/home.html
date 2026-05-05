@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Curated — Your Convinient Online Store{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-layout">
+      <!-- Sidebar Categories -->
+      <aside class="hero-categories hide-mobile">
+        <a href="{% url 'shop' %}?category=groceries" class="hero-category-item">Groceries</a>
+        <a href="{% url 'shop' %}?category=fashion" class="hero-category-item">Fashion</a>
+        <a href="{% url 'shop' %}?category=home" class="hero-category-item">Home Goods</a>
+        <a href="{% url 'shop' %}?category=gadgets" class="hero-category-item">Gadgets</a>
+        <a href="{% url 'shop' %}?category=deals" class="hero-category-item">Today's Deals</a>
+        <a href="{% url 'shop' %}" class="hero-category-item">View All Categories</a>
+      </aside>
+
+      <!-- Main Banner -->
+      <div class="hero-banner">
+        <div class="hero-content">
+          <span class="hero-eyebrow">Curated for modern living</span>
+          <h1 class="hero-title">Quality Finds.<br>Curated for You.</h1>
+          <p class="hero-desc">Discover our polished collection of essentials and smart finds.</p>
+          <div class="hero-actions">
+            <a href="{% url 'shop' %}" class="btn btn-accent btn-lg">Shop Now</a>
+            <a href="{% url 'deals' %}" class="btn btn-outline btn-lg">Hot Deals</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <aside class="hero-sidebar hide-mobile">
+        <div class="hero-sidebar-card">
+          <h3 style="font-size: 1rem;">Welcome to Curated</h3>
+          <p style="font-size: 0.85rem; color: #666; margin: 10px 0;">Sign in for the best experience</p>
+          {% if not user.is_authenticated %}
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <a href="{% url 'login' %}" class="btn btn-accent btn-sm">Join Now</a>
+            <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Sign In</a>
+          </div>
+          {% else %}
+          <p style="font-size: 0.9rem; margin-bottom: 10px;">Hello, {{ user.username }}!</p>
+          <a href="{% url 'account' %}" class="btn btn-accent btn-sm" style="width: 100%;">My Account</a>
+          {% endif %}
+        </div>
+        <div class="hero-sidebar-card" style="background: var(--primary); color: #fff; border: none;">
+          <h4 style="font-size: 0.9rem;">Secure Payments</h4>
+          <p style="font-size: 0.75rem; opacity: 0.9;">Safe transactions via Paynow</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="section">
+  <div class="container">
+    <div class="category-grid">
+      <a href="{% url 'shop' %}?category=groceries" class="category-card">
+        <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&h=300&fit=crop" alt="Groceries">
+        <div class="category-overlay"><span class="category-label">Groceries</span></div>
+      </a>
+      <a href="{% url 'shop' %}?category=fashion" class="category-card">
+        <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&h=300&fit=crop" alt="Fashion">
+        <div class="category-overlay"><span class="category-label">Fashion</span></div>
+      </a>
+      <a href="{% url 'shop' %}?category=home" class="category-card">
+        <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=300&fit=crop" alt="Home Goods">
+        <div class="category-overlay"><span class="category-label">Home Goods</span></div>
+      </a>
+      <a href="{% url 'shop' %}?category=gadgets" class="category-card">
+        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600&h=300&fit=crop" alt="Gadgets">
+        <div class="category-overlay"><span class="category-label">Gadgets</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Featured Products</h2>
+      <a href="{% url 'shop' %}" class="btn btn-ghost btn-sm">
+        View All
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+    <div class="products-grid">
+      {% for product in featured %}
+      {% include 'store/partials/product_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Hot Deals -->
+<section class="section section-bg">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">🔥 Hot Deals</h2>
+      <a href="{% url 'deals' %}" class="btn btn-ghost btn-sm">
+        All Deals
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+    <div class="products-grid">
+      {% for product in deals %}
+      {% include 'store/partials/product_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Trust Bar -->
+<section class="section">
+  <div class="container">
+    <div class="trust-grid">
+    
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <h3 class="trust-title">Secure Checkout</h3>
+        <p class="trust-desc">100% safe payments</p>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <h3 class="trust-title">24/7 Support</h3>
+        <p class="trust-desc">Always here to help</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

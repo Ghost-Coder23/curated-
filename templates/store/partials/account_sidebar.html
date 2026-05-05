@@ -1,0 +1,38 @@
+<aside class="account-sidebar">
+  <div style="padding: 0 20px 15px; border-bottom: 1px solid #f0f0f0; margin-bottom: 10px;">
+    <div style="font-weight: 700; color: #222;">Hello, {{ user.username }}</div>
+    <div style="font-size: 0.8rem; color: #888;">{{ user.email }}</div>
+  </div>
+  
+  <a href="{% url 'account' %}" class="account-nav-item {% if request.resolver_match.url_name == 'account' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Dashboard
+  </a>
+  
+  <a href="{% url 'orders' %}" class="account-nav-item {% if request.resolver_match.url_name == 'orders' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    My Orders
+  </a>
+  
+  <a href="{% url 'wishlist' %}" class="account-nav-item {% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 22l7.8-8.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+    Wishlist
+  </a>
+  
+  <a href="{% url 'addresses' %}" class="account-nav-item {% if request.resolver_match.url_name == 'addresses' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Addresses
+  </a>
+  
+  <a href="{% url 'support' %}" class="account-nav-item {% if request.resolver_match.url_name == 'support' %}active{% endif %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Support
+  </a>
+  
+  <div style="margin-top: 20px; padding: 10px 20px;">
+    <form method="post" action="{% url 'logout' %}" style="margin:0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline btn-sm" style="width: 100%;">Sign Out</button>
+    </form>
+  </div>
+</aside>

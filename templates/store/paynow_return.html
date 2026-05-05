@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Payment Status — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <h1 class="page-title">Mobile Payment</h1>
+  <div style="max-width:680px;margin:0 auto;">
+    {% if order %}
+    <div style="padding:2rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--secondary);text-align:center">
+      <h2 style="margin-bottom:.5rem">Order #{{ order.tracking_number }}</h2>
+      <p class="text-muted" style="margin-bottom:1rem">
+        We sent a payment prompt to {{ order.payment_phone }} using {{ order.get_payment_method_display }}.
+      </p>
+      <p style="margin-bottom:1.5rem">Checking payment status...</p>
+
+      <div id="status-loading" style="display:block">
+        <div style="width:48px;height:48px;border:3px solid var(--muted);border-top:3px solid var(--primary);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 1rem"></div>
+        <p style="color:var(--muted);font-size:.875rem">This may take a moment</p>
+      </div>
+
+      <div id="status-result" style="display:none">
+        <p id="status-message"></p>
+        <p id="status-meta" class="text-muted" style="font-size:.875rem;margin-bottom:1rem"></p>
+        <a href="{% url 'order_success' %}" class="btn btn-accent" id="status-action">View Order Status</a>
+      </div>
+
+      <div style="margin-top:1.5rem;padding:1rem;border:1px dashed var(--border);border-radius:var(--radius);text-align:left">
+        <div style="font-size:.75rem;color:var(--muted-foreground);margin-bottom:.25rem">What to do next</div>
+        <ol style="margin:0;padding-left:1.2rem;color:var(--muted-foreground);font-size:.875rem;line-height:1.6">
+          <li>Check your phone for the payment prompt.</li>
+          <li>Enter your mobile money PIN to authorize the payment.</li>
+          <li>Wait for confirmation, then use the button below if needed.</li>
+          <li>You can also track the order with your email after payment.</li>
+        </ol>
+      </div>
+
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem">
+        <button type="button" class="btn btn-outline refresh-btn" onclick="checkPaymentStatus()">Check Status</button>
+        <a href="{% url 'order_tracking' %}?tracking_number={{ order.tracking_number }}&email={{ order.email|urlencode }}" class="btn btn-accent">Track Order</a>
+      </div>
+    </div>
+    {% else %}
+    <div style="padding:2rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--secondary);text-align:center">
+      <h2 style="margin-bottom:1rem">Payment details not found</h2>
+      <p class="text-muted" style="margin-bottom:1.5rem">We could not find the payment reference for this checkout.</p>
+      <a href="{% url 'checkout' %}" class="btn btn-accent">Return to Checkout</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+</style>
+
+{% if order %}
+<script>
+const statusUrl = "{% url 'paynow_status_api' order.tracking_number %}";
+const successUrl = "{% url 'order_success' %}";
+let pollInterval = null;
+
+async function checkPaymentStatus() {
+  const btn = document.querySelector('.refresh-btn');
+  const originalText = btn ? btn.innerHTML : '';
+
+  if (btn) {
+    btn.innerHTML = 'Checking...';
+    btn.disabled = true;
+  }
+
+  try {
+    const res = await fetch(statusUrl);
+    const data = await res.json();
+
+    const loading = document.getElementById('status-loading');
+    const result = document.getElementById('status-result');
+    const message = document.getElementById('status-message');
+    const meta = document.getElementById('status-meta');
+    const action = document.getElementById('status-action');
+
+    if (loading) loading.style.display = 'none';
+    if (result) result.style.display = 'block';
+
+    if (data.paid) {
+      if (message) message.textContent = 'Payment successful! Order confirmed.';
+      if (meta) meta.textContent = 'You can now view the final order status.';
+      if (action) action.href = successUrl;
+      clearInterval(pollInterval);
+      setTimeout(() => { window.location.href = data.redirect || successUrl; }, 1200);
+    } else {
+      if (message) message.textContent = 'Payment pending. Check your phone and approve the prompt.';
+      if (meta) meta.textContent = data.status ? `Current status: ${data.status}` : '';
+      if (action) action.href = successUrl;
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    if (btn) {
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkPaymentStatus();
+  pollInterval = setInterval(checkPaymentStatus, 30000);
+});
+
+window.addEventListener('beforeunload', () => {
+  if (pollInterval) {
+    clearInterval(pollInterval);
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

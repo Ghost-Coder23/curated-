@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Order Confirmation - Curated</title>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.6; color: #212121; max-width: 600px; margin: 0 auto; padding: 20px; background: #f7f7ee; }
+    .header { background: linear-gradient(135deg, #2d9c47, #6fcf6b); color: white; padding: 2rem; text-align: center; border-radius: 12px 12px 0 0; }
+    .content { background: white; padding: 2rem; border-radius: 0 0 12px 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+    .logo { font-size: 2rem; font-weight: 800; margin-bottom: .5rem; }
+    .order-header { display: flex; justify-content: space-between; align-items: center; margin: 2rem 0 1rem; padding-bottom: 1rem; border-bottom: 2px solid #e6e6e6; }
+    .order-number { font-size: 1.1rem; font-weight: 700; }
+    .status { background: #dcfce7; color: #166534; padding: .5rem 1rem; border-radius: 999px; font-weight: 600; }
+    .item { display: flex; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #e6e6e6; }
+    .total { font-size: 1.3rem; font-weight: 800; text-align: right; margin-top: 1rem; }
+    .track { display: inline-block; background: #2d9c47; color: white; padding: .75rem 1.5rem; border-radius: 8px; font-weight: 600; text-decoration: none; margin-top: 1.5rem; }
+    .footer { text-align: center; color: #737373; font-size: .875rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e6e6e6; }
+    @media (max-width: 600px) { body { padding: 10px; } .order-header { flex-direction: column; align-items: flex-start; gap: 1rem; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">Curated</div>
+    <h1>Order Confirmed ✅</h1>
+    <p>Your payment has been received. Here's your receipt.</p>
+  </div>
+  <div class="content">
+    <div class="order-header">
+      <div>
+        <div style="font-size: .875rem; color: #737373; margin-bottom: .25rem;">Order #{{ order.tracking_number }}</div>
+        <div>{{ order.created_at|date:"F d, Y \\a\\t g:i A" }}</div>
+      </div>
+      <div class="status">Paid</div>
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+      <h3 style="font-weight: 700; margin-bottom: 1rem;">Order Items</h3>
+      {% for item in order.items.all %}
+      <div class="item">
+        <div>
+          <div style="font-weight: 600;">{{ item.product_name }}</div>
+          <div style="font-size: .875rem; color: #737373;">{{ item.quantity }} × ${{ item.price|floatformat:2 }}</div>
+        </div>
+        <div>${{ item.subtotal|floatformat:2 }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align: right; margin-bottom: 2rem;">
+      <div style="font-size: 1.3rem; font-weight: 800; color: #212121;">${{ order.total|floatformat:2 }}</div>
+      <div style="color: #737373;">Paid via {{ order.get_payment_method_display }}</div>
+    </div>
+
+    <p style="color: #737373; margin-bottom: 1.5rem;">
+      Track your order anytime at <a href="{% url 'order_tracking' %}?tracking_number={{ order.tracking_number }}" style="color: #2d9c47;">curated.com/track</a>
+    </p>
+
+    <a href="{% url 'order_tracking' %}?tracking_number={{ order.tracking_number }}" class="track">Track Order</a>
+
+    <div class="footer">
+      <p>Questions? <a href="{% url 'support' %}" style="color: #2d9c47;">Contact support</a></p>
+      <p>Curated • {{ order.created_at|date:"Y" }}</p>
+    </div>
+  </div>
+</body>
+</html>
+

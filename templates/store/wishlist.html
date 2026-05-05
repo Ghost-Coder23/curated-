@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Wishlist — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <div class="section-header">
+    <div>
+      <h1 class="page-title" style="margin-bottom:.25rem">Wishlist</h1>
+      <p class="text-muted">A curated list of products you want to come back to.</p>
+    </div>
+    <a href="{% url 'shop' %}" class="btn btn-accent btn-sm">Keep Shopping</a>
+  </div>
+
+  {% if wishlist_items %}
+  <div class="products-grid">
+    {% for wishlist_item in wishlist_items %}
+    {% with product=wishlist_item.product %}
+    {% include 'store/partials/product_card.html' %}
+    {% endwith %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h2>Your wishlist is empty</h2>
+    <p class="text-muted" style="margin-bottom:1.5rem">Tap the heart on any product to save it here for later.</p>
+    <a href="{% url 'shop' %}" class="btn btn-accent">Browse Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

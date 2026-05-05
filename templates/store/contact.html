@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% block title %}Support Chat — Curated{% endblock %}
+{% block content %}
+<div class="container page-section support-page">
+  <section class="support-hero card">
+    <div class="support-hero-copy">
+      <span class="support-eyebrow">Support center</span>
+      <h1 class="page-title support-title" style="margin-bottom:.5rem">
+        {% if user.is_authenticated %}
+        Chat directly with our team
+        {% else %}
+        Need help? Start a support chat
+        {% endif %}
+      </h1>
+      <p class="support-hero-text text-muted">
+        {% if user.is_authenticated %}
+        Your account opens straight into chat, so you can send a message and keep the conversation in one place.
+        {% else %}
+        Open a fresh thread or continue an existing one anytime. We keep every reply together so support stays simple.
+        {% endif %}
+      </p>
+      <div class="support-pills">
+        <span class="support-pill">{% if user.is_authenticated %}No code needed{% else %}Guest lookup available{% endif %}</span>
+        <span class="support-pill">One thread per issue</span>
+        <span class="support-pill">Order, payment, and product help</span>
+      </div>
+      <div style="margin-top:1.25rem">
+        <a href="{% url 'faqs' %}" class="btn btn-outline btn-sm">Browse FAQs</a>
+      </div>
+    </div>
+    <div class="support-hero-rail">
+      <div class="support-hero-stat">
+        <span>{% if user.is_authenticated %}Active chats{% else %}Fast help{% endif %}</span>
+        <strong>{% if user.is_authenticated %}{{ support_open_count }} open{% else %}One clean inbox{% endif %}</strong>
+        <p>{% if user.is_authenticated %}You can reply directly from this page without any extra lookup.{% else %}Start a new thread and come back with your chat code if needed.{% endif %}</p>
+      </div>
+      <div class="support-hero-stat support-hero-stat-accent">
+        <span>Response style</span>
+        <strong>Simple, threaded support</strong>
+        <p class="text-muted">Every message stays in one conversation so the admin team can answer faster and with full context.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="support-layout">
+    <main class="support-main">
+      {% if user.is_authenticated %}
+      <section class="card support-main-card">
+        {% if current_thread %}
+        <div class="support-section-header">
+          <div>
+            <h2 class="section-heading" style="margin-bottom:.25rem">Your Live Chat</h2>
+            <p class="text-muted" style="font-size:.875rem">You’re already connected with support. Send a reply below.</p>
+          </div>
+          <span class="support-status {% if current_thread.status == 'resolved' %}resolved{% elif current_thread.status == 'waiting_customer' %}waiting-customer{% else %}open{% endif %}">
+            {{ current_thread.get_status_display }}
+          </span>
+        </div>
+
+        <div class="support-thread-summary">
+          <div>
+            <span class="support-thread-label">Thread</span>
+            <strong>#{{ current_thread.reference_code }}</strong>
+          </div>
+          <div>
+            <span class="support-thread-label">Updated</span>
+            <strong>{{ current_thread.updated_at|date:"N j, Y, g:i a" }}</strong>
+          </div>
+          <div>
+            <span class="support-thread-label">Subject</span>
+            <strong>{{ current_thread.subject }}</strong>
+          </div>
+        </div>
+
+        <div class="support-chat">
+          {% for reply in current_messages %}
+          <article class="support-message {% if reply.sender_role == 'admin' %}admin{% else %}customer{% endif %}">
+            <div class="support-message-meta">
+              {{ reply.sender_name }} · {{ reply.created_at|date:"N j, Y, g:i a" }}
+            </div>
+            <p>{{ reply.message|linebreaksbr }}</p>
+          </article>
+          {% endfor %}
+        </div>
+
+        <div class="support-reply-box">
+          <h3 class="section-heading" style="margin-bottom:1rem">Send a Reply</h3>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="reply">
+            <div class="form-group">
+              <label class="form-label" for="{{ reply_form.message.id_for_label }}">Message</label>
+              {{ reply_form.message }}
+              {% for error in reply_form.message.errors %}
+              <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-accent">Send Reply</button>
+          </form>
+        </div>
+        {% else %}
+        <div class="support-section-header">
+          <div>
+            <h2 class="section-heading" style="margin-bottom:.25rem">Start a New Chat</h2>
+            <p class="text-muted" style="font-size:.875rem">Open a fresh support thread whenever you need help.</p>
+          </div>
+        </div>
+
+        <div class="support-reply-box" style="margin-top:0">
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="start_chat">
+            <div class="form-grid">
+              <div class="form-group col-span-2">
+                <label class="form-label" for="{{ support_start_form.subject.id_for_label }}">Subject</label>
+                {{ support_start_form.subject }}
+                {% for error in support_start_form.subject.errors %}
+                <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label" for="{{ support_start_form.message.id_for_label }}">Message</label>
+                {{ support_start_form.message }}
+                {% for error in support_start_form.message.errors %}
+                <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-accent" style="width:100%">Open Chat</button>
+          </form>
+        </div>
+        {% endif %}
+      </section>
+      {% else %}
+      <section class="card support-main-card">
+        <div class="support-section-header">
+          <div>
+            <h2 class="section-heading" style="margin-bottom:.25rem">Start a New Chat</h2>
+            <p class="text-muted" style="font-size:.875rem">Tell us what you need and we’ll keep the conversation in one thread.</p>
+          </div>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="start_chat">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="{{ contact_form.name.id_for_label }}">Name</label>
+              {{ contact_form.name }}
+              {% for error in contact_form.name.errors %}
+              <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ contact_form.email.id_for_label }}">Email</label>
+              {{ contact_form.email }}
+              {% for error in contact_form.email.errors %}
+              <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label" for="{{ contact_form.subject.id_for_label }}">Subject</label>
+              {{ contact_form.subject }}
+              {% for error in contact_form.subject.errors %}
+              <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label" for="{{ contact_form.message.id_for_label }}">Message</label>
+              {{ contact_form.message }}
+              {% for error in contact_form.message.errors %}
+              <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%">Open Chat</button>
+        </form>
+      </section>
+      {% endif %}
+    </main>
+
+    <aside class="support-sidebar">
+      {% if user.is_authenticated %}
+      <section class="card support-side-card">
+        <h3 class="section-heading">Recent Chats</h3>
+        {% if support_threads %}
+        <div class="support-thread-list">
+          {% for thread in support_threads|slice:":4" %}
+          <div class="support-thread-card">
+            <div class="support-thread-card-header">
+              <div>
+                <div class="support-thread-card-title">#{{ thread.reference_code }} · {{ thread.subject }}</div>
+                <div class="support-thread-meta">Updated {{ thread.updated_at|date:"N j, Y, g:i a" }}</div>
+              </div>
+              <span class="support-status {% if thread.status == 'resolved' %}resolved{% elif thread.status == 'waiting_customer' %}waiting-customer{% else %}open{% endif %}">
+                {{ thread.get_status_display }}
+              </span>
+            </div>
+            <p class="support-thread-preview">{{ thread.preview_sender }}: {{ thread.preview_message|truncatechars:120 }}</p>
+            <a href="{% url 'support_thread' thread.reference_code %}" class="btn btn-outline btn-sm">Open Chat</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="support-empty">
+          You do not have any support chats yet. Start one from the main panel whenever you need help.
+        </div>
+        {% endif %}
+      </section>
+
+      <section class="card support-side-card">
+        <h3 class="section-heading">Need a fast answer?</h3>
+        <div class="support-contact-grid support-contact-grid--stacked">
+          <div>
+            <div class="text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Status</div>
+            <div style="font-weight:700;margin-top:.25rem">Direct account chat</div>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Where to ask</div>
+            <div style="font-weight:700;margin-top:.25rem">Orders, payments, and product questions</div>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Best move</div>
+            <div style="font-weight:700;margin-top:.25rem">Reply in your current thread for the quickest answer</div>
+          </div>
+        </div>
+        <ul class="support-help-list">
+          <li><span class="support-help-dot"></span><span>Keep everything in one conversation so the admin team has full context.</span></li>
+          <li><span class="support-help-dot"></span><span>If your issue is resolved, the chat will move to a closed state in the dashboard.</span></li>
+          <li><span class="support-help-dot"></span><span>Use the FAQ button if you want a quick answer before opening a thread.</span></li>
+        </ul>
+      </section>
+      {% else %}
+      <section class="card support-side-card">
+        <h3 class="section-heading">Find an Existing Chat</h3>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="lookup_chat">
+          <div class="form-group">
+            <label class="form-label" for="{{ lookup_form.reference_code.id_for_label }}">Chat Code</label>
+            {{ lookup_form.reference_code }}
+            {% for error in lookup_form.reference_code.errors %}
+            <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ lookup_form.email.id_for_label }}">Email</label>
+            {{ lookup_form.email }}
+            {% for error in lookup_form.email.errors %}
+            <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-outline" style="width:100%">Continue Chat</button>
+        </form>
+      </section>
+
+      <section class="card support-side-card">
+        <h3 class="section-heading">Support Details</h3>
+        <div class="support-contact-grid support-contact-grid--stacked">
+          <div>
+            <div class="text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Email</div>
+            <div style="font-weight:700;margin-top:.25rem">{{ support_email }}</div>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Phone</div>
+            <div style="font-weight:700;margin-top:.25rem">{{ support_phone }}</div>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">Hours</div>
+            <div style="font-weight:700;margin-top:.25rem">{{ support_hours }}</div>
+          </div>
+        </div>
+        <ul class="support-help-list">
+          <li><span class="support-help-dot"></span><span>Start a new thread if this is a fresh issue or order question.</span></li>
+          <li><span class="support-help-dot"></span><span>Use the same email address when you return to the chat later.</span></li>
+          <li><span class="support-help-dot"></span><span>Guest chats still work, but signed-in users get the smoothest experience.</span></li>
+        </ul>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

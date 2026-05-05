@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Saved Addresses — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <div class="account-layout">
+    <!-- Sidebar -->
+    {% include 'store/partials/account_sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="account-main">
+      <div class="section-header" style="margin-bottom: 24px;">
+        <h1 class="page-title" style="margin-bottom: 0;">My Addresses</h1>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('addAddressCard').scrollIntoView({behavior: 'smooth'})">Add New</button>
+      </div>
+
+      {% if saved_addresses %}
+      <div style="display:grid;gap:1.25rem;margin-bottom:2rem">
+        {% for address in saved_addresses %}
+        <div class="account-card">
+          <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start">
+            <div>
+              <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap; margin-bottom: 10px;">
+                <h3 style="font-weight:700;font-size:1.1rem; margin: 0;">{{ address.label }}</h3>
+                {% if address.is_default %}
+                <span class="discount-badge" style="background: #e6f7ff; color: #1890ff; border-color: #91d5ff;">Default</span>
+                {% endif %}
+              </div>
+              <div style="font-weight: 600; color: #333;">{{ address.full_name }}</div>
+              {% if address.phone %}
+              <div class="text-muted" style="font-size:.875rem">{{ address.phone }}</div>
+              {% endif %}
+              <div style="margin-top: 8px; color: #555;">
+                {{ address.address_line1 }}<br>
+                {% if address.address_line2 %}{{ address.address_line2 }}<br>{% endif %}
+                {{ address.city }}, {{ address.zip_code }}, {{ address.country }}
+              </div>
+            </div>
+            <div style="display:flex; gap: 8px;">
+              {% if not address.is_default %}
+              <form method="post" style="margin:0">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="default">
+                <input type="hidden" name="address_id" value="{{ address.id }}">
+                <button type="submit" class="btn btn-outline btn-sm">Set Default</button>
+              </form>
+              {% endif %}
+              <form method="post" style="margin:0">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="address_id" value="{{ address.id }}">
+                <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--destructive);">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state" style="margin-bottom: 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🏠</div>
+        <h2>No saved addresses</h2>
+        <p class="text-muted">Save your delivery details for faster checkout.</p>
+      </div>
+      {% endif %}
+
+      <div class="account-card" id="addAddressCard">
+        <h3 class="account-card-title">Add New Address</h3>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-grid">
+            <div class="form-group col-span-2">
+              <label class="form-label">Address Label (e.g. Home, Office)</label>
+              {{ address_form.label }}
+              {% if address_form.label.errors %}
+              <div class="text-danger" style="font-size:.75rem;margin-top:.35rem">{{ address_form.label.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Full Name</label>
+              {{ address_form.full_name }}
+              {% if address_form.full_name.errors %}
+              <div class="text-danger" style="font-size:.75rem;margin-top:.35rem">{{ address_form.full_name.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Phone Number</label>
+              {{ address_form.phone }}
+              {% if address_form.phone.errors %}
+              <div class="text-danger" style="font-size:.75rem;margin-top:.35rem">{{ address_form.phone.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Address Line 1</label>
+              {{ address_form.address_line1 }}
+              {% if address_form.address_line1.errors %}
+              <div class="text-danger" style="font-size:.75rem;margin-top:.35rem">{{ address_form.address_line1.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Address Line 2 (Optional)</label>
+              {{ address_form.address_line2 }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">City</label>
+              {{ address_form.city }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">ZIP Code</label>
+              {{ address_form.zip_code }}
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Country</label>
+              {{ address_form.country }}
+            </div>
+          </div>
+          <div style="margin-top: 20px;">
+            <button type="submit" class="btn btn-primary" style="height: 48px; padding: 0 30px;">Save Address</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+            {% for error in address_form.address_line2.errors %}
+            <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ address_form.city.id_for_label }}">City</label>
+            {{ address_form.city }}
+            {% for error in address_form.city.errors %}
+            <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ address_form.zip_code.id_for_label }}">ZIP Code</label>
+            {{ address_form.zip_code }}
+            {% for error in address_form.zip_code.errors %}
+            <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label" for="{{ address_form.country.id_for_label }}">Country</label>
+            {{ address_form.country }}
+            {% for error in address_form.country.errors %}
+            <div class="text-muted" style="color:var(--destructive);font-size:.75rem;margin-top:.35rem">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="form-group col-span-2" style="display:flex;align-items:center;gap:.5rem">
+            {{ address_form.is_default }}
+            <label class="form-label" for="{{ address_form.is_default.id_for_label }}" style="margin-bottom:0">Make this my default address</label>
+          </div>
+          {% if address_form.non_field_errors %}
+          <div class="form-group col-span-2">
+            {% for error in address_form.non_field_errors %}
+            <div class="text-muted" style="color:var(--destructive);font-size:.75rem">{{ error }}</div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%">Save Address</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

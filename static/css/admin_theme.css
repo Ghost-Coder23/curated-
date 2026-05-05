@@ -1,0 +1,622 @@
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden; /* Prevent horizontal slide */
+}
+
+body.curated-admin-shell {
+  background: #f0f2f5;
+  color: #111111;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  --primary: #ff6600;
+  --primary-fg: #ffffff;
+  --body-bg: #f0f2f5;
+  --body-fg: #111111;
+  --link-fg: #d35400;
+  --link-hover-fg: #a04000;
+  --header-bg: #1a1a1a;
+  --header-fg: #ffffff;
+  --header-link-fg: #ffffff;
+  --breadcrumbs-bg: #ffffff;
+  --breadcrumbs-fg: #333333;
+  --breadcrumbs-link-fg: #ff6600;
+  --module-bg: #ffffff;
+  --module-fg: #111111;
+  --darkened-bg: #ffffff;
+  --selected-bg: #fff1e6;
+  --selected-row: #fff1e6;
+  --button-bg: #ff6600;
+  --button-fg: #ffffff;
+  --button-hover-bg: #e65c00;
+  --default-button-bg: #444444;
+  --default-button-hover-bg: #222222;
+  --close-button-bg: #7f8c8d;
+  --close-button-hover-bg: #34495e;
+  --delete-button-bg: #c0392b;
+  --delete-button-hover-bg: #922b21;
+  --hairline-color: #cccccc;
+  --border-color: #888888;
+}
+
+body.curated-admin-shell #header {
+  margin: 0;
+  padding: 1rem;
+  border: none;
+  background: #000000 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  body.curated-admin-shell #header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+  }
+}
+
+body.curated-admin-shell #branding h1 {
+  color: #ffffff !important;
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+body.curated-admin-shell #user-tools {
+  color: #ffffff !important;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  body.curated-admin-shell #user-tools {
+    justify-content: flex-end;
+  }
+}
+
+body.curated-admin-shell #branding h1 a {
+  color: #ffffff !important;
+}
+
+body.curated-admin-shell #user-tools {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+body.curated-admin-shell #user-tools a {
+  color: #ff6600 !important; /* Bright orange for links in the black header */
+  text-decoration: underline !important;
+}
+
+body.curated-admin-shell #user-tools a:hover {
+  color: #ffffff !important;
+}
+
+body.curated-admin-shell .breadcrumbs {
+  margin: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid #333333 !important;
+  border-radius: 4px;
+  background: #ffffff !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  font-size: 0.85rem;
+  color: #000000 !important;
+  font-weight: 700 !important;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  body.curated-admin-shell .breadcrumbs {
+    margin: 1rem 1.5rem;
+    padding: 1rem 1.5rem;
+    font-size: 0.95rem;
+  }
+}
+
+body.curated-admin-shell .breadcrumbs a {
+  color: #ff6600 !important;
+  text-decoration: none !important;
+}
+
+body.curated-admin-shell .breadcrumbs a:hover {
+  text-decoration: underline !important;
+}
+
+body.curated-admin-shell .module,
+body.curated-admin-shell #changelist,
+body.curated-admin-shell fieldset.module.aligned,
+body.curated-admin-shell .inline-group fieldset.module,
+body.curated-admin-shell #content-main > form:not(#login-form) > div,
+body.curated-admin-shell #login-form,
+body.curated-admin-shell .object-tools,
+body.curated-admin-shell .submit-row,
+body.curated-admin-shell .actions,
+body.curated-admin-shell .paginator,
+body.curated-admin-shell .errornote,
+body.curated-admin-shell .messagelist li,
+body.curated-admin-shell #nav-sidebar .module {
+  border: 1px solid var(--hairline-color);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+body.curated-admin-shell .module,
+body.curated-admin-shell #changelist,
+body.curated-admin-shell fieldset.module.aligned,
+body.curated-admin-shell .inline-group fieldset.module,
+body.curated-admin-shell #content-main > form:not(#login-form) > div,
+body.curated-admin-shell #login-form {
+  overflow: hidden;
+}
+
+body.curated-admin-shell #content-main > form:not(#login-form) > div {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+body.curated-admin-shell .module caption,
+body.curated-admin-shell .module h2,
+body.curated-admin-shell .module h3,
+body.curated-admin-shell .inline-group h2,
+body.curated-admin-shell .inline-group h3,
+body.curated-admin-shell #content-related h2,
+body.curated-admin-shell #content-related h3 {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--hairline-color);
+  background: #f8f9fa;
+  color: #2d3436;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+body.curated-admin-shell .module {
+  overflow-x: auto !important; /* Allow internal table scroll */
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+body.curated-admin-shell .module table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px; /* Ensure table doesn't squash too much */
+}
+
+body.curated-admin-shell .module th,
+body.curated-admin-shell .module td {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--hairline-color);
+  vertical-align: middle;
+}
+
+body.curated-admin-shell .module tr:first-child th,
+body.curated-admin-shell .module tr:first-child td {
+  border-top: 0;
+}
+
+body.curated-admin-shell .module tbody tr:hover td {
+  background: var(--selected-row);
+}
+
+body.curated-admin-shell .module a.section {
+  color: #2d3436;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body.curated-admin-shell .module a.section:hover,
+body.curated-admin-shell .module a.section:focus-visible {
+  color: var(--link-fg);
+}
+
+body.curated-admin-shell fieldset.module.aligned .form-row {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--hairline-color);
+}
+
+body.curated-admin-shell fieldset.module.aligned .form-row:first-of-type {
+  border-top: 0;
+}
+
+body.curated-admin-shell label {
+  color: #2d3436;
+  font-weight: 600;
+}
+
+body.curated-admin-shell input[type="text"],
+body.curated-admin-shell input[type="password"],
+body.curated-admin-shell input[type="email"],
+body.curated-admin-shell input[type="number"],
+body.curated-admin-shell input[type="url"],
+body.curated-admin-shell input[type="search"],
+body.curated-admin-shell input[type="tel"],
+body.curated-admin-shell input[type="date"],
+body.curated-admin-shell input[type="time"],
+body.curated-admin-shell input[type="datetime-local"],
+body.curated-admin-shell textarea,
+body.curated-admin-shell select {
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  padding: 0.5rem;
+}
+
+body.curated-admin-shell input[type="text"]:focus,
+body.curated-admin-shell input[type="password"]:focus,
+body.curated-admin-shell input[type="email"]:focus,
+body.curated-admin-shell input[type="number"]:focus,
+body.curated-admin-shell input[type="url"]:focus,
+body.curated-admin-shell input[type="search"]:focus,
+body.curated-admin-shell input[type="tel"]:focus,
+body.curated-admin-shell input[type="date"]:focus,
+body.curated-admin-shell input[type="time"]:focus,
+body.curated-admin-shell input[type="datetime-local"]:focus,
+body.curated-admin-shell textarea:focus,
+body.curated-admin-shell select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(255, 102, 0, 0.15);
+  outline: none;
+}
+
+/* ─── Buttons & Actions ─────────────────────────────────── */
+.button, 
+input[type="submit"], 
+input[type="button"], 
+.submit-row input, 
+a.button,
+.object-tools a {
+  background: var(--button-bg) !important;
+  color: var(--button-fg) !important;
+  padding: 10px 20px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.05em !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.2s ease !important;
+}
+
+.button:hover, 
+input[type="submit"]:hover, 
+.submit-row input:hover, 
+.object-tools a:hover {
+  background: var(--button-hover-bg) !important;
+}
+
+.button.default, 
+input[type="submit"].default, 
+.submit-row input.default {
+  background: var(--primary) !important;
+  box-shadow: 0 2px 4px rgba(255, 102, 0, 0.2) !important;
+}
+
+.button.closable,
+.submit-row a.closable {
+  background: var(--close-button-bg) !important;
+}
+
+.button.deletelink,
+.submit-row a.deletelink {
+  background: var(--delete-button-bg) !important;
+}
+
+/* Fix for hidden actions/checkboxes */
+#changelist .action-checkbox {
+  width: 40px !important;
+  text-align: center !important;
+}
+
+#changelist .action-checkbox input {
+  width: 18px !important;
+  height: 18px !important;
+  border: 1px solid var(--border-color) !important;
+  cursor: pointer !important;
+}
+
+.actions select {
+  padding: 4px 8px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px !important;
+  margin-right: 10px !important;
+}
+
+.actions .button {
+  padding: 6px 15px !important;
+}
+
+/* Ensure the submit row is always visible at the bottom */
+.submit-row {
+  background: #ffffff !important;
+  border: 1px solid var(--hairline-color) !important;
+  margin-top: 20px !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 100 !important;
+  display: flex !important;
+  flex-direction: column !important; /* Stack buttons on mobile */
+  gap: 10px !important;
+  padding: 1rem !important;
+}
+
+@media (min-width: 768px) {
+  .submit-row {
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+  }
+}
+
+/* Fix form inputs contrast */
+.form-row input[type="text"], 
+.form-row input[type="password"], 
+.form-row input[type="email"], 
+.form-row input[type="number"], 
+.form-row textarea, 
+.form-row select {
+  border: 1px solid #999 !important; /* Darker border for visibility */
+  color: #000 !important;
+  padding: 8px !important;
+  width: 100% !important;
+  max-width: 600px !important;
+}
+
+/* Add and Delete specific colors */
+.addlink {
+  background-color: #2d9c47 !important; /* Green for add */
+  color: #ffffff !important;
+}
+
+.deletelink {
+  background-color: #d63031 !important; /* Red for delete */
+  color: #ffffff !important;
+}
+
+/* Fix for search bar visibility */
+#changelist #searchbar {
+  border: 1px solid #999 !important;
+  padding: 8px !important;
+  border-radius: 4px !important;
+  background: #ffffff !important;
+  color: #000 !important;
+}
+
+#changelist #changelist-search input[type="submit"] {
+  margin-left: 10px !important;
+}
+
+/* Paginator visibility */
+.paginator {
+  background: #ffffff !important;
+  border-top: 1px solid var(--hairline-color) !important;
+  padding: 15px !important;
+  color: #333 !important;
+  font-weight: 600 !important;
+}
+
+.paginator a {
+  color: var(--primary) !important;
+  padding: 4px 8px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px !important;
+  margin: 0 2px !important;
+}
+
+.paginator .this-page {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  padding: 4px 10px !important;
+  border-radius: 4px !important;
+}
+
+body.curated-admin-shell #main {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  body.curated-admin-shell #main {
+    padding: 1.5rem;
+  }
+}
+
+body.curated-admin-shell #content {
+  width: 100%;
+  padding: 0;
+}
+
+body.curated-admin-shell #content-main.app-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  body.curated-admin-shell #content-main.app-list {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+}
+
+body.curated-admin-shell #changelist {
+  padding: 1rem;
+}
+
+body.curated-admin-shell .curated-admin-dashboard {
+  width: 100%;
+  max-width: none;
+}
+
+body.curated-admin-shell #changelist-filter {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: 18px;
+  background: var(--body-bg);
+}
+
+body.curated-admin-shell #content-related {
+  background: transparent;
+}
+
+body.curated-admin-shell #content-related .module {
+  margin-bottom: 0;
+}
+
+body.curated-admin-shell #nav-sidebar {
+  left: 0;
+  margin-left: 0;
+  padding: 0.85rem;
+  visibility: visible;
+  flex: 0 0 290px;
+}
+
+body.curated-admin-shell .main > #nav-sidebar,
+body.curated-admin-shell .main.shifted > #nav-sidebar {
+  visibility: visible;
+}
+
+body.curated-admin-shell .main > #nav-sidebar + .content,
+body.curated-admin-shell .main.shifted > #nav-sidebar + .content {
+  max-width: none;
+}
+
+body.curated-admin-shell #nav-sidebar .module {
+  margin-bottom: 0.8rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+body.curated-admin-shell #nav-filter {
+  margin: 0.35rem 0 0.8rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--body-bg);
+}
+
+body.curated-admin-shell #nav-sidebar .current-model {
+  background: rgba(121, 174, 200, 0.12);
+}
+
+body.curated-admin-shell #toggle-nav-sidebar {
+  display: none;
+}
+
+body.curated-admin-shell.login #content {
+  padding: 1.5rem 1rem 2rem;
+}
+
+body.curated-admin-shell.login #content-main {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+body.curated-admin-shell.login #login-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+body.curated-admin-shell.login .form-row {
+  margin: 0;
+}
+
+body.curated-admin-shell.login .submit-row {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.curated-admin-shell.popup #content {
+  padding: 20px;
+}
+
+body.curated-admin-shell.popup #header {
+  margin: 0;
+  padding: 10px 20px;
+}
+
+@media (max-width: 1100px) {
+  body.curated-admin-shell #main {
+    flex-direction: column;
+  }
+
+  body.curated-admin-shell #nav-sidebar {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  body.curated-admin-shell .main > #nav-sidebar + .content,
+  body.curated-admin-shell .main.shifted > #nav-sidebar + .content {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  body.curated-admin-shell #header,
+  body.curated-admin-shell #main {
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+  }
+
+  body.curated-admin-shell #main {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  body.curated-admin-shell .breadcrumbs {
+    border-radius: 18px;
+  }
+
+  body.curated-admin-shell #nav-sidebar {
+    display: block;
+  }
+
+  body.curated-admin-shell #nav-sidebar {
+    position: static;
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
+    border-left: 0;
+    border-right: 0;
+    border-top: 1px solid var(--hairline-color);
+    margin: 0;
+  }
+
+  body.curated-admin-shell .main > #nav-sidebar + .content,
+  body.curated-admin-shell .main.shifted > #nav-sidebar + .content {
+    max-width: 100%;
+  }
+}

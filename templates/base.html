@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Curated{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<header class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <a href="{% url 'home' %}" class="navbar-brand">Curated</a>
+      <nav class="navbar-nav">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'shop' %}">Shop</a>
+        <a href="{% url 'deals' %}">Deals</a>
+        <a href="{% url 'support' %}">Support</a>
+        {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}">Admin</a>
+        {% endif %}
+      </nav>
+      <div class="navbar-actions">
+        <a href="{% url 'shop' %}" class="hide-mobile" title="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </a>
+        <a href="{% if user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}?next={% url 'account' %}{% endif %}" class="hide-mobile" title="{% if user.is_authenticated %}Account{% else %}Sign in{% endif %}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
+        <a href="{% if user.is_authenticated %}{% url 'wishlist' %}{% else %}{% url 'login' %}?next={% url 'wishlist' %}{% endif %}" class="hide-mobile cart-icon" title="Wishlist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 22l7.8-8.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          {% if wishlist_total_items > 0 %}
+          <span class="cart-badge" id="wishlistBadge">{{ wishlist_total_items }}</span>
+          {% endif %}
+        </a>
+        <a href="{% url 'cart' %}" class="cart-icon" title="Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          {% if cart_total_items > 0 %}
+          <span class="cart-badge" id="cartBadge">{{ cart_total_items }}</span>
+          {% else %}
+          <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+          {% endif %}
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    <nav>
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'shop' %}">Shop</a>
+      <a href="{% url 'deals' %}">Deals</a>
+      <a href="{% url 'support' %}">Support</a>
+      <a href="{% if user.is_authenticated %}{% url 'wishlist' %}{% else %}{% url 'login' %}?next={% url 'wishlist' %}{% endif %}">Wishlist</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'orders' %}">Orders</a>
+      <a href="{% url 'addresses' %}">Addresses</a>
+      {% endif %}
+      {% if user.is_staff %}
+      <a href="{% url 'admin:index' %}">Admin</a>
+      {% endif %}
+      <a href="{% if user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}?next={% url 'account' %}{% endif %}">Account</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Messages -->
+{% if messages %}
+<div class="container" style="padding-top:.75rem">
+  <ul class="messages">
+    {% for msg in messages %}
+    <li class="alert alert-{{ msg.tags }}">{{ msg }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<main style="flex:1">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Curated</div>
+        <p class="footer-desc">Your one-stop shop for groceries, fashion, and home goods. Quality products at great prices.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="{% url 'shop' %}">Shop</a></li>
+          <li><a href="{% url 'deals' %}">Deals</a></li>
+          <li><a href="{% url 'order_tracking' %}">Track Order</a></li>
+          <li><a href="{% url 'support' %}">Support Chat</a></li>
+          <li><a href="{% url 'faqs' %}">FAQs</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Categories</div>
+        <ul class="footer-links">
+          <li><a href="{% url 'shop' %}?category=groceries">Groceries</a></li>
+          <li><a href="{% url 'shop' %}?category=fashion">Fashion</a></li>
+          <li><a href="{% url 'shop' %}?category=home">Home Goods</a></li>
+          <li><a href="{% url 'shop' %}?category=gadgets">Gadgets</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Support</div>
+        <div class="footer-social">
+          <a href="mailto:{{ support_email }}" aria-label="Email support">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+          </a>
+          <a href="tel:{{ support_phone|cut:' ' }}" aria-label="Call support">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 1.08 4.18 2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72c.12.86.33 1.7.6 2.51a2 2 0 0 1-.45 2.11L7.09 9.9a16 16 0 0 0 6.11 6.11l1.56-1.12a2 2 0 0 1 2.11-.45c.81.27 1.65.48 2.51.6A2 2 0 0 1 22 16.92z"/></svg>
+          </a>
+          <a href="{% url 'support' %}" aria-label="Support page">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-payments">
+      <div class="footer-heading">Accepted payment methods</div>
+      <p class="footer-payments-copy">Pay securely with the mobile wallets below.</p>
+      {% include 'store/partials/payment_logos.html' %}
+    </div>
+    <div class="footer-bottom">© {% now "Y" %} Curated. All rights reserved.</div>
+  </div>
+</footer>
+
+<div id="toastContainer" class="toast-container"></div>
+<script src="{% static 'js/main.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

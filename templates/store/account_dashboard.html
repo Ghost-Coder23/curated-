@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}My Account — Curated{% endblock %}
+{% block content %}
+<div class="container page-section">
+  <div class="account-layout">
+    <!-- Sidebar -->
+    {% include 'store/partials/account_sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="account-main">
+      <h1 class="page-title">My Dashboard</h1>
+      
+      <div class="account-card">
+        <h3 class="account-card-title">Profile Overview</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+          <div>
+            <div style="font-size: 0.8rem; color: #888; text-transform: uppercase;">Full Name</div>
+            <div style="font-weight: 600;">{{ user.get_full_name|default:user.username }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; color: #888; text-transform: uppercase;">Email Address</div>
+            <div style="font-weight: 600;">{{ user.email }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; color: #888; text-transform: uppercase;">Member Since</div>
+            <div style="font-weight: 600;">{{ user.date_joined|date:"N j, Y" }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        <!-- Recent Orders Card -->
+        <div class="account-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="font-weight: 700; font-size: 1.1rem; margin: 0;">Recent Orders</h3>
+            <a href="{% url 'orders' %}" style="font-size: 0.85rem; color: var(--primary);">View All</a>
+          </div>
+          
+          {% if orders %}
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              {% for order in orders|slice:":3" %}
+              <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 600; font-size: 0.85rem;">#{{ order.tracking_number }}</div>
+                  <div style="font-size: 0.75rem; color: #888;">{{ order.created_at|date:"N j, Y" }}</div>
+                </div>
+                <div style="text-align: right;">
+                  <div style="font-weight: 700; font-size: 0.9rem;">${{ order.total|floatformat:2 }}</div>
+                  <div style="font-size: 0.7rem; text-transform: uppercase; font-weight: 600; color: var(--primary);">{{ order.get_status_display }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p style="font-size: 0.9rem; color: #888;">No orders yet.</p>
+          {% endif %}
+        </div>
+
+        <!-- Wishlist Snapshot Card -->
+        <div class="account-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="font-weight: 700; font-size: 1.1rem; margin: 0;">Wishlist</h3>
+            <a href="{% url 'wishlist' %}" style="font-size: 0.85rem; color: var(--primary);">View All</a>
+          </div>
+          <p style="font-size: 0.9rem; color: #555;">You have <strong>{{ wishlist_count }}</strong> items in your wishlist.</p>
+          <div style="margin-top: 15px;">
+            <a href="{% url 'shop' %}" class="btn btn-outline btn-sm" style="width: 100%;">Browse More</a>
+          </div>
+        </div>
+      </div>
+
+      {% if support_threads %}
+      <div class="account-card" style="margin-top: 20px;">
+        <h3 class="account-card-title">Recent Support Chats</h3>
+        <div style="display: grid; gap: 12px;">
+          {% for thread in support_threads|slice:":2" %}
+          <div style="padding: 15px; border: 1px solid #f0f0f0; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 600; font-size: 0.9rem;">#{{ thread.reference_code }} - {{ thread.subject }}</div>
+              <div style="font-size: 0.8rem; color: #888;">{{ thread.preview_message|truncatechars:80 }}</div>
+            </div>
+            <a href="{% url 'support_thread' thread.reference_code %}" class="btn btn-outline btn-sm">View</a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

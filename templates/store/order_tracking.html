@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Order Tracking — Curated{% endblock %}
+{% block content %}
+<div class="container page-section" style="max-width:640px">
+  <h1 class="page-title">Track Your Order</h1>
+  <form method="post" style="margin-bottom:2rem">
+    {% csrf_token %}
+    <div style="display:flex;gap:.75rem">
+      <input type="text" name="tracking_number" class="form-control" placeholder="Enter tracking number (e.g. CUR1234567)" value="{{ tracking_number }}" style="flex:1">
+      <button type="submit" class="btn btn-accent">Track</button>
+    </div>
+    {% if user.is_authenticated %}
+    <p class="text-muted" style="font-size:.875rem;margin-top:.75rem">
+      Signed in as {{ user.email|default:user.username }}. We will verify orders from your account automatically.
+    </p>
+    {% else %}
+    <div class="form-group" style="margin-top:1rem">
+      <label class="form-label">Email used for the order</label>
+      <input type="email" name="email" class="form-control" placeholder="name@example.com" value="{{ lookup_email }}">
+    </div>
+    <p class="text-muted" style="font-size:.875rem;margin-top:.75rem">
+      We ask for the order email to help verify the order.
+    </p>
+    {% endif %}
+  </form>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  {% if order %}
+  <div class="card" style="padding:1.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+      <div>
+        <h2 style="font-weight:700;font-size:1.125rem">Order #{{ order.tracking_number }}</h2>
+        <p class="text-muted" style="font-size:.875rem">Placed {{ order.created_at|date:"N j, Y" }}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.4rem">
+        <span style="background:{% if is_cancelled %}#fee2e2{% else %}var(--secondary){% endif %};color:{% if is_cancelled %}#991b1b{% else %}var(--secondary-foreground){% endif %};padding:.25rem .75rem;border-radius:999px;font-size:.75rem;font-weight:600;text-transform:uppercase">
+          {{ order.get_status_display }}
+        </span>
+        <span style="background:{% if order.payment_status == 'paid' %}#dcfce7{% elif order.payment_status == 'failed' %}#fee2e2{% elif order.payment_status == 'refunded' %}#dbeafe{% else %}#fef3c7{% endif %};color:{% if order.payment_status == 'paid' %}#166534{% elif order.payment_status == 'failed' %}#991b1b{% elif order.payment_status == 'refunded' %}#1d4ed8{% else %}#92400e{% endif %};padding:.25rem .75rem;border-radius:999px;font-size:.75rem;font-weight:600;text-transform:uppercase">
+          {{ order.get_payment_method_display }}: {{ order.get_payment_status_display }}
+        </span>
+      </div>
+    </div>
+
+    {% if is_cancelled %}
+    <div class="alert alert-error" style="margin-bottom:1.5rem">
+      This order has been cancelled.
+    </div>
+    {% else %}
+    <!-- Progress Steps -->
+    <div style="position:relative;display:flex;justify-content:space-between;margin-bottom:2rem">
+      <div style="position:absolute;top:12px;left:12px;right:12px;height:2px;background:var(--border);z-index:0"></div>
+      {% for step in order_steps %}
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative;z-index:1">
+        <div style="width:24px;height:24px;border-radius:50%;background:{% if step.active %}var(--primary){% else %}var(--border){% endif %};display:flex;align-items:center;justify-content:center">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span style="font-size:.7rem;color:{% if step.active %}var(--primary){% else %}var(--muted-foreground){% endif %};font-weight:{% if step.active %}600{% else %}400{% endif %}">{{ step.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if status_updates %}
+    <div style="margin-bottom:1.5rem">
+      <h3 style="font-weight:600;margin-bottom:.75rem">Status History</h3>
+      <div style="display:grid;gap:1rem">
+        {% for update in status_updates %}
+        <div style="display:flex;gap:.85rem;align-items:flex-start">
+          <div style="width:12px;height:12px;border-radius:50%;margin-top:.35rem;background:var(--primary);flex:none"></div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+              <div style="font-weight:600;font-size:.875rem">{{ update.get_new_status_display }}</div>
+              <div class="text-muted" style="font-size:.75rem">{{ update.created_at|date:"N j, Y, g:i a" }}</div>
+            </div>
+            {% if update.changed_by %}
+            <div class="text-muted" style="font-size:.75rem;margin-top:.15rem">Updated by {{ update.changed_by.get_full_name|default:update.changed_by.username }}</div>
+            {% endif %}
+            {% if update.note %}
+            <div style="font-size:.875rem;margin-top:.35rem">{{ update.note }}</div>
+            {% endif %}
+            {% if update.customer_notified_at %}
+            <div class="text-muted" style="font-size:.75rem;margin-top:.35rem">Customer notified.</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if payment_updates %}
+    <div style="margin-bottom:1.5rem">
+      <h3 style="font-weight:600;margin-bottom:.75rem">Payment History</h3>
+      <div style="display:grid;gap:1rem">
+        {% for update in payment_updates %}
+        <div style="display:flex;gap:.85rem;align-items:flex-start">
+          <div style="width:12px;height:12px;border-radius:50%;margin-top:.35rem;background:var(--accent);flex:none"></div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+              <div style="font-weight:600;font-size:.875rem">{{ update.get_new_status_display }}</div>
+              <div class="text-muted" style="font-size:.75rem">{{ update.created_at|date:"N j, Y, g:i a" }}</div>
+            </div>
+            {% if update.changed_by %}
+            <div class="text-muted" style="font-size:.75rem;margin-top:.15rem">Updated by {{ update.changed_by.get_full_name|default:update.changed_by.username }}</div>
+            {% endif %}
+            {% if update.note %}
+            <div style="font-size:.875rem;margin-top:.35rem">{{ update.note }}</div>
+            {% endif %}
+            {% if update.customer_notified_at %}
+            <div class="text-muted" style="font-size:.75rem;margin-top:.35rem">Customer notified.</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <hr class="divider">
+    <h3 style="font-weight:600;margin-bottom:.75rem">Items</h3>
+    {% for item in order.items.all %}
+    <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.375rem">
+      <span class="text-muted">{{ item.product_name }} × {{ item.quantity }}</span>
+      <span>${{ item.subtotal|floatformat:2 }}</span>
+    </div>
+    {% endfor %}
+    <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border)">
+      <span>Total</span><span>${{ order.total|floatformat:2 }}</span>
+    </div>
+
+
+    <div style="margin-top:1rem;padding:1rem;background:var(--secondary);border-radius:var(--radius)">
+      <div style="font-size:.75rem;color:var(--muted-foreground);margin-bottom:.25rem">Order contact</div>
+      <div style="font-size:.875rem;font-weight:500">{{ order.email }}</div>
+    </div>
+
+    <div style="margin-top:1rem;padding:1rem;background:var(--secondary);border-radius:var(--radius)">
+      <div style="font-size:.75rem;color:var(--muted-foreground);margin-bottom:.25rem">Payment</div>
+      <div style="font-size:.875rem;font-weight:500">{{ order.get_payment_method_display }}: {{ order.get_payment_status_display }}</div>
+      {% if order.payment_phone %}
+      <div style="font-size:.875rem;color:var(--muted-foreground);margin-top:.35rem">Prompt sent to {{ order.payment_phone }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
