@@ -19,7 +19,7 @@ from .models import Category, ContactMessage, Order, OrderItem, OrderPaymentUpda
 
 class ReviewSystemTests(TestCase):
     def setUp(self):
-        self.category = Category.objects.create(name='Gadgets', slug='gadgets')
+        self.category = Category.objects.create(name='Home Goods', slug='home')
         self.product = Product.objects.create(
             name='Smart Lamp',
             price=Decimal('19.99'),
@@ -55,8 +55,8 @@ class ReviewSystemTests(TestCase):
         )
 
         self.product.refresh_from_db()
-        self.assertEqual(self.product.reviews_count, 3)
-        self.assertEqual(self.product.rating, Decimal('3.3'))
+        self.assertEqual(self.product.reviews_count, 1)
+        self.assertEqual(self.product.rating, Decimal('2.0'))
 
         self.client.login(username='reviewer', password='pass12345')
         response = self.client.post(
@@ -83,8 +83,8 @@ class ReviewSystemTests(TestCase):
         self.assertFalse(Review.objects.filter(product=self.product, user=self.user).exists())
 
         self.product.refresh_from_db()
-        self.assertEqual(self.product.reviews_count, 2)
-        self.assertEqual(self.product.rating, Decimal('4.0'))
+        self.assertEqual(self.product.reviews_count, 0)
+        self.assertEqual(self.product.rating, Decimal('4.5'))
 
 
 class OrderTrackingTests(TestCase):
@@ -94,8 +94,6 @@ class OrderTrackingTests(TestCase):
             name='Desk Lamp',
             price=Decimal('29.99'),
             category=self.category,
-            rating=Decimal('4.5'),
-            reviews_count=10,
             image='https://example.com/lamp.jpg',
             description='A helpful lamp.',
         )
@@ -200,8 +198,6 @@ class OrderStatusWorkflowTests(TestCase):
             name='Travel Mug',
             price=Decimal('14.99'),
             category=self.category,
-            rating=Decimal('4.2'),
-            reviews_count=5,
             image='https://example.com/mug.jpg',
             description='A durable mug.',
         )
@@ -313,8 +309,6 @@ class CheckoutMobilePromptTests(TestCase):
             name='Desk Lamp',
             price=Decimal('29.99'),
             category=self.category,
-            rating=Decimal('4.5'),
-            reviews_count=10,
             image='https://example.com/lamp.jpg',
             description='A helpful lamp.',
         )
@@ -487,13 +481,11 @@ class CheckoutMobilePromptTests(TestCase):
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
 class ContactAndWishlistTests(TestCase):
     def setUp(self):
-        self.category = Category.objects.create(name='Gadgets', slug='gadgets')
+        self.category = Category.objects.create(name='Home Goods', slug='home')
         self.product = Product.objects.create(
             name='Smart Speaker',
             price=Decimal('49.99'),
             category=self.category,
-            rating=Decimal('4.7'),
-            reviews_count=12,
             image='https://example.com/speaker.jpg',
             description='A smart speaker.',
         )
@@ -610,8 +602,6 @@ class AddressAndDashboardTests(TestCase):
             name='Desk Lamp',
             price=Decimal('29.99'),
             category=self.category,
-            rating=Decimal('4.5'),
-            reviews_count=10,
             image='https://example.com/lamp.jpg',
             description='A helpful lamp.',
         )

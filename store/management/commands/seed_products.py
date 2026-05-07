@@ -19,10 +19,10 @@ PRODUCTS = [
     {"name": "Throw Blanket - Chunky Knit", "price": 44.99, "category": "home", "rating": 4.6, "reviews": 201, "image": "https://images.unsplash.com/photo-1580301762395-21ce6d555b43?w=400&h=400&fit=crop", "description": "Cozy chunky knit throw blanket for your living space."},
     {"name": "Bamboo Cutting Board Set", "price": 22.99, "original_price": 29.99, "category": "home", "rating": 4.4, "reviews": 167, "image": "https://images.unsplash.com/photo-1594226801341-41427b4e5c22?w=400&h=400&fit=crop", "description": "Durable bamboo cutting boards in three sizes. Eco-friendly kitchen essential.", "is_deal": True},
     {"name": "Linen Cushion Covers (2)", "price": 18.99, "category": "home", "rating": 4.5, "reviews": 113, "image": "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=400&h=400&fit=crop", "description": "Premium linen cushion covers in neutral tones."},
-    {"name": "Wireless Bluetooth Earbuds", "price": 29.99, "original_price": 49.99, "category": "gadgets", "rating": 4.5, "reviews": 342, "image": "https://images.unsplash.com/photo-1590658268037-6bf12f032f55?w=400&h=400&fit=crop", "description": "True wireless earbuds with noise cancellation and 24-hour battery life.", "is_deal": True},
-    {"name": "Portable Power Bank 10000mAh", "price": 19.99, "category": "gadgets", "rating": 4.4, "reviews": 276, "image": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400&h=400&fit=crop", "description": "Slim portable charger with dual USB ports and fast charging support."},
-    {"name": "Smart LED Desk Lamp", "price": 34.99, "original_price": 44.99, "category": "gadgets", "rating": 4.6, "reviews": 158, "image": "https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=400&h=400&fit=crop", "description": "Touch-controlled desk lamp with adjustable brightness and color temperature.", "is_deal": True},
-    {"name": "Wireless Charging Pad", "price": 14.99, "category": "gadgets", "rating": 4.3, "reviews": 412, "image": "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=400&h=400&fit=crop", "description": "Fast wireless charging pad compatible with all Qi-enabled devices."},
+    {"name": "Wireless Bluetooth Earbuds", "price": 29.99, "original_price": 49.99, "category": "home", "rating": 4.5, "reviews": 342, "image": "https://images.unsplash.com/photo-1590658268037-6bf12f032f55?w=400&h=400&fit=crop", "description": "True wireless earbuds with noise cancellation and 24-hour battery life.", "is_deal": True},
+    {"name": "Portable Power Bank 10000mAh", "price": 19.99, "category": "home", "rating": 4.4, "reviews": 276, "image": "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400&h=400&fit=crop", "description": "Slim portable charger with dual USB ports and fast charging support."},
+    {"name": "Smart LED Desk Lamp", "price": 34.99, "original_price": 44.99, "category": "home", "rating": 4.6, "reviews": 158, "image": "https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=400&h=400&fit=crop", "description": "Touch-controlled desk lamp with adjustable brightness and color temperature.", "is_deal": True},
+    {"name": "Wireless Charging Pad", "price": 14.99, "category": "home", "rating": 4.3, "reviews": 412, "image": "https://images.unsplash.com/photo-1586816879360-004f5b0c51e3?w=400&h=400&fit=crop", "description": "Fast wireless charging pad compatible with all Qi-enabled devices."},
 ]
 
 REVIEWS = [
@@ -37,7 +37,6 @@ CATEGORIES = [
     {"name": "Groceries", "slug": "groceries"},
     {"name": "Fashion", "slug": "fashion"},
     {"name": "Home Goods", "slug": "home"},
-    {"name": "Gadgets", "slug": "gadgets"},
 ]
 
 

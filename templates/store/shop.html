@@ -11,7 +11,7 @@
         <span class="input-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         </span>
-        <input name="search" value="{{ search }}" type="text" class="form-control" placeholder="Search for groceries, fashion, gadgets..."
+        <input name="search" value="{{ search }}" type="text" class="form-control" placeholder="Search for groceries, fashion, home goods..."
           style="padding-left:2.75rem;height:48px;font-size:1rem;border-radius:12px">
         {% if search %}<button type="button" class="input-clear" onclick="this.closest('form').querySelector('[name=search]').value='';this.closest('form').submit()">✕</button>{% endif %}
       </div>
@@ -45,7 +45,6 @@
         <a href="?{% if current_category != 'all' %}category={{ current_category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}sort={{ sort_by }}" class="sidebar-btn {% if price_range == 'all' %}active{% endif %}">All Prices</a>
         <a href="?{% if current_category != 'all' %}category={{ current_category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}price=under10&sort={{ sort_by }}" class="sidebar-btn {% if price_range == 'under10' %}active{% endif %}">Under $10</a>
         <a href="?{% if current_category != 'all' %}category={{ current_category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}price=10to30&sort={{ sort_by }}" class="sidebar-btn {% if price_range == '10to30' %}active{% endif %}">$10 – $30</a>
-        <a href="?{% if current_category != 'all' %}category={{ current_category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}price=over30&sort={{ sort_by }}" class="sidebar-btn {% if price_range == 'over30' %}active{% endif %}">Over $30</a>
         {% endwith %}
       </div>
       <div class="sidebar-section">
