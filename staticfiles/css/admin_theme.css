@@ -1,97 +1,144 @@
-body.curated-admin-shell {
-  background:
-    radial-gradient(circle at top left, rgba(121, 174, 200, 0.12), transparent 24rem),
-    radial-gradient(circle at top right, rgba(245, 221, 93, 0.12), transparent 22rem),
-    linear-gradient(180deg, #f8fbfc 0%, #f3f7f9 100%);
+* {
+  box-sizing: border-box;
 }
 
-body.curated-admin-shell #container {
-  background: transparent;
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden; /* Prevent horizontal slide */
+}
+
+body.curated-admin-shell {
+  background: #f0f2f5;
+  color: #111111;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  --primary: #ff6600;
+  --primary-fg: #ffffff;
+  --body-bg: #f0f2f5;
+  --body-fg: #111111;
+  --link-fg: #d35400;
+  --link-hover-fg: #a04000;
+  --header-bg: #1a1a1a;
+  --header-fg: #ffffff;
+  --header-link-fg: #ffffff;
+  --breadcrumbs-bg: #ffffff;
+  --breadcrumbs-fg: #333333;
+  --breadcrumbs-link-fg: #ff6600;
+  --module-bg: #ffffff;
+  --module-fg: #111111;
+  --darkened-bg: #ffffff;
+  --selected-bg: #fff1e6;
+  --selected-row: #fff1e6;
+  --button-bg: #ff6600;
+  --button-fg: #ffffff;
+  --button-hover-bg: #e65c00;
+  --default-button-bg: #444444;
+  --default-button-hover-bg: #222222;
+  --close-button-bg: #7f8c8d;
+  --close-button-hover-bg: #34495e;
+  --delete-button-bg: #c0392b;
+  --delete-button-hover-bg: #922b21;
+  --hairline-color: #cccccc;
+  --border-color: #888888;
 }
 
 body.curated-admin-shell #header {
-  margin: 1rem 0 0 0;
-  padding: 0.9rem 1.25rem;
-  border: 1px solid var(--hairline-color);
-  border-radius: 24px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 248, 248, 0.92));
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
-}
-
-body.curated-admin-shell #branding {
-  align-items: center;
-}
-
-body.curated-admin-shell #site-name {
   margin: 0;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-body.curated-admin-shell #site-name a:link,
-body.curated-admin-shell #site-name a:visited {
-  color: var(--body-fg);
-}
-
-body.curated-admin-shell #user-tools {
-  float: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--hairline-color);
-  border-radius: 999px;
-  background: var(--body-bg);
-}
-
-body.curated-admin-shell #logout-form {
-  display: inline-flex;
-}
-
-body.curated-admin-shell #main {
+  padding: 1rem;
+  border: none;
+  background: #000000 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
-  padding: 1rem 0 1.5rem 0;
-}
-
-body.curated-admin-shell .main > .content {
-  min-width: 0;
-}
-
-body.curated-admin-shell #content {
-  padding: 0;
-}
-
-body.curated-admin-shell.dashboard #content {
-  width: auto;
-}
-
-body.curated-admin-shell #content-main,
-body.curated-admin-shell #content-related {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-
-body.curated-admin-shell #content-main.app-list {
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   width: 100%;
 }
 
-body.curated-admin-shell #content-main.app-list > .module {
+@media (min-width: 768px) {
+  body.curated-admin-shell #header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+  }
+}
+
+body.curated-admin-shell #branding h1 {
+  color: #ffffff !important;
+  font-size: 1.25rem;
+  font-weight: 800;
   margin: 0;
 }
 
+body.curated-admin-shell #user-tools {
+  color: #ffffff !important;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  body.curated-admin-shell #user-tools {
+    justify-content: flex-end;
+  }
+}
+
+body.curated-admin-shell #branding h1 a {
+  color: #ffffff !important;
+}
+
+body.curated-admin-shell #user-tools {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+body.curated-admin-shell #user-tools a {
+  color: #ff6600 !important; /* Bright orange for links in the black header */
+  text-decoration: underline !important;
+}
+
+body.curated-admin-shell #user-tools a:hover {
+  color: #ffffff !important;
+}
+
 body.curated-admin-shell .breadcrumbs {
-  margin: 0 0 1rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--hairline-color);
-  border-radius: 999px;
-  background: var(--body-bg);
-  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.04);
-  overflow: auto;
-  white-space: nowrap;
+  margin: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid #333333 !important;
+  border-radius: 4px;
+  background: #ffffff !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  font-size: 0.85rem;
+  color: #000000 !important;
+  font-weight: 700 !important;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  body.curated-admin-shell .breadcrumbs {
+    margin: 1rem 1.5rem;
+    padding: 1rem 1.5rem;
+    font-size: 0.95rem;
+  }
+}
+
+body.curated-admin-shell .breadcrumbs a {
+  color: #ff6600 !important;
+  text-decoration: none !important;
+}
+
+body.curated-admin-shell .breadcrumbs a:hover {
+  text-decoration: underline !important;
 }
 
 body.curated-admin-shell .module,
@@ -108,9 +155,9 @@ body.curated-admin-shell .errornote,
 body.curated-admin-shell .messagelist li,
 body.curated-admin-shell #nav-sidebar .module {
   border: 1px solid var(--hairline-color);
-  border-radius: 20px;
-  background: linear-gradient(180deg, var(--body-bg) 0%, var(--darkened-bg) 100%);
-  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.05);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 body.curated-admin-shell .module,
@@ -124,8 +171,8 @@ body.curated-admin-shell #login-form {
 
 body.curated-admin-shell #content-main > form:not(#login-form) > div {
   display: grid;
-  gap: 1rem;
-  padding: 1rem;
+  gap: 1.25rem;
+  padding: 1.5rem;
 }
 
 body.curated-admin-shell .module caption,
@@ -136,21 +183,31 @@ body.curated-admin-shell .inline-group h3,
 body.curated-admin-shell #content-related h2,
 body.curated-admin-shell #content-related h3 {
   margin: 0;
-  padding: 0.9rem 1rem;
+  padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--hairline-color);
-  background: var(--darkened-bg);
-  color: var(--body-fg);
-  font-weight: 800;
+  background: #f8f9fa;
+  color: #2d3436;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+body.curated-admin-shell .module {
+  overflow-x: auto !important; /* Allow internal table scroll */
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 body.curated-admin-shell .module table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 600px; /* Ensure table doesn't squash too much */
 }
 
 body.curated-admin-shell .module th,
 body.curated-admin-shell .module td {
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1.25rem;
   border-top: 1px solid var(--hairline-color);
   vertical-align: middle;
 }
@@ -161,11 +218,12 @@ body.curated-admin-shell .module tr:first-child td {
 }
 
 body.curated-admin-shell .module tbody tr:hover td {
-  background: rgba(245, 221, 93, 0.18);
+  background: var(--selected-row);
 }
 
 body.curated-admin-shell .module a.section {
-  color: var(--body-fg);
+  color: #2d3436;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -176,7 +234,7 @@ body.curated-admin-shell .module a.section:focus-visible {
 
 body.curated-admin-shell fieldset.module.aligned .form-row {
   margin: 0;
-  padding: 0.9rem 1rem;
+  padding: 1rem 1.25rem;
   border-top: 1px solid var(--hairline-color);
 }
 
@@ -185,8 +243,8 @@ body.curated-admin-shell fieldset.module.aligned .form-row:first-of-type {
 }
 
 body.curated-admin-shell label {
-  color: var(--body-fg);
-  font-weight: 700;
+  color: #2d3436;
+  font-weight: 600;
 }
 
 body.curated-admin-shell input[type="text"],
@@ -201,9 +259,10 @@ body.curated-admin-shell input[type="time"],
 body.curated-admin-shell input[type="datetime-local"],
 body.curated-admin-shell textarea,
 body.curated-admin-shell select {
-  border-radius: 12px;
+  border-radius: 4px;
   border: 1px solid var(--border-color);
-  background: var(--body-bg);
+  background: #ffffff;
+  padding: 0.5rem;
 }
 
 body.curated-admin-shell input[type="text"]:focus,
@@ -218,36 +277,194 @@ body.curated-admin-shell input[type="time"]:focus,
 body.curated-admin-shell input[type="datetime-local"]:focus,
 body.curated-admin-shell textarea:focus,
 body.curated-admin-shell select:focus {
-  border-color: var(--link-fg);
-  box-shadow: 0 0 0 3px rgba(65, 120, 147, 0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(255, 102, 0, 0.15);
+  outline: none;
 }
 
-body.curated-admin-shell .object-tools,
-body.curated-admin-shell .submit-row,
-body.curated-admin-shell .actions,
-body.curated-admin-shell .paginator {
-  padding: 0.8rem 1rem;
+/* ─── Buttons & Actions ─────────────────────────────────── */
+.button, 
+input[type="submit"], 
+input[type="button"], 
+.submit-row input, 
+a.button,
+.object-tools a {
+  background: var(--button-bg) !important;
+  color: var(--button-fg) !important;
+  padding: 10px 20px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.05em !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background 0.2s ease !important;
 }
 
-body.curated-admin-shell .object-tools {
-  list-style: none;
+.button:hover, 
+input[type="submit"]:hover, 
+.submit-row input:hover, 
+.object-tools a:hover {
+  background: var(--button-hover-bg) !important;
 }
 
-body.curated-admin-shell .submit-row {
-  justify-content: flex-end;
-  gap: 0.65rem;
+.button.default, 
+input[type="submit"].default, 
+.submit-row input.default {
+  background: var(--primary) !important;
+  box-shadow: 0 2px 4px rgba(255, 102, 0, 0.2) !important;
 }
 
-body.curated-admin-shell .actions {
+.button.closable,
+.submit-row a.closable {
+  background: var(--close-button-bg) !important;
+}
+
+.button.deletelink,
+.submit-row a.deletelink {
+  background: var(--delete-button-bg) !important;
+}
+
+/* Fix for hidden actions/checkboxes */
+#changelist .action-checkbox {
+  width: 40px !important;
+  text-align: center !important;
+}
+
+#changelist .action-checkbox input {
+  width: 18px !important;
+  height: 18px !important;
+  border: 1px solid var(--border-color) !important;
+  cursor: pointer !important;
+}
+
+.actions select {
+  padding: 4px 8px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px !important;
+  margin-right: 10px !important;
+}
+
+.actions .button {
+  padding: 6px 15px !important;
+}
+
+/* Ensure the submit row is always visible at the bottom */
+.submit-row {
+  background: #ffffff !important;
+  border: 1px solid var(--hairline-color) !important;
+  margin-top: 20px !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 100 !important;
+  display: flex !important;
+  flex-direction: column !important; /* Stack buttons on mobile */
+  gap: 10px !important;
+  padding: 1rem !important;
+}
+
+@media (min-width: 768px) {
+  .submit-row {
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+  }
+}
+
+/* Fix form inputs contrast */
+.form-row input[type="text"], 
+.form-row input[type="password"], 
+.form-row input[type="email"], 
+.form-row input[type="number"], 
+.form-row textarea, 
+.form-row select {
+  border: 1px solid #999 !important; /* Darker border for visibility */
+  color: #000 !important;
+  padding: 8px !important;
+  width: 100% !important;
+  max-width: 600px !important;
+}
+
+/* Add and Delete specific colors */
+.addlink {
+  background-color: #2d9c47 !important; /* Green for add */
+  color: #ffffff !important;
+}
+
+.deletelink {
+  background-color: #d63031 !important; /* Red for delete */
+  color: #ffffff !important;
+}
+
+/* Fix for search bar visibility */
+#changelist #searchbar {
+  border: 1px solid #999 !important;
+  padding: 8px !important;
+  border-radius: 4px !important;
+  background: #ffffff !important;
+  color: #000 !important;
+}
+
+#changelist #changelist-search input[type="submit"] {
+  margin-left: 10px !important;
+}
+
+/* Paginator visibility */
+.paginator {
+  background: #ffffff !important;
+  border-top: 1px solid var(--hairline-color) !important;
+  padding: 15px !important;
+  color: #333 !important;
+  font-weight: 600 !important;
+}
+
+.paginator a {
+  color: var(--primary) !important;
+  padding: 4px 8px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px !important;
+  margin: 0 2px !important;
+}
+
+.paginator .this-page {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  padding: 4px 10px !important;
+  border-radius: 4px !important;
+}
+
+body.curated-admin-shell #main {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex-direction: column;
+  padding: 0.5rem;
+  width: 100%;
 }
 
-body.curated-admin-shell .errornote,
-body.curated-admin-shell .messagelist li {
-  padding: 0.9rem 1rem;
+@media (min-width: 768px) {
+  body.curated-admin-shell #main {
+    padding: 1.5rem;
+  }
+}
+
+body.curated-admin-shell #content {
+  width: 100%;
+  padding: 0;
+}
+
+body.curated-admin-shell #content-main.app-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  body.curated-admin-shell #content-main.app-list {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
 }
 
 body.curated-admin-shell #changelist {
