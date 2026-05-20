@@ -16,6 +16,11 @@ DEBUG = False
 
 ALLOWED_HOSTS = ['curated.co.zw', 'www.curated.co.zw','127.0.0.1', '*']
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://curated.co.zw",
+    "https://www.curated.co.zw",
+]
+
 
 # Application definition
 
