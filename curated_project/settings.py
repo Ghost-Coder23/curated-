@@ -119,12 +119,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Email settings for password reset
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'info@curated.co.zw'
+CONTACT_RECEIVER_EMAIL = 'info@curated.co.zw'
+
+# Support email and contact settings
+SUPPORT_EMAIL = 'info@curated.co.zw'
+SUPPORT_PHONE = '+263 77 123 4567'
+SUPPORT_HOURS = 'Monday-Friday, 9am-6pm'
 
 # Paynow settings
 PAYNOW_INTEGRATION_ID = os.getenv('PAYNOW_INTEGRATION_ID')
 PAYNOW_INTEGRATION_KEY = os.getenv('PAYNOW_INTEGRATION_KEY')
 PAYNOW_RETURN_URL = os.getenv('PAYNOW_RETURN_URL')
 PAYNOW_RESULT_URL = os.getenv('PAYNOW_RESULT_URL')
+PAYNOW_MERCHANT_EMAIL = os.getenv('PAYNOW_MERCHANT_EMAIL', 'njabulonyoni18@gmail.com')
 
 # CORS settings
 CORS_ALLOW_ALL_ORIGINS = True

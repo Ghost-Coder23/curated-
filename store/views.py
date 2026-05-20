@@ -875,7 +875,7 @@ def cart_add(request):
             'id': product.id,
             'name': product.name,
             'price': str(product.price),
-            'image': product.image,
+            'image': product.get_image_url,
             'quantity': 1,
         }
 
