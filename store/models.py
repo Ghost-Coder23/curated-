@@ -46,9 +46,18 @@ class Product(models.Model):
 
     @property
     def get_image_url(self):
+        """Return the best available image URL.
+
+        Priority:
+        1) If an explicit `image_url` is set (typically remote URL), use it.
+        2) Otherwise, if `image` (ImageField) is set, serve via MEDIA.
+        """
+        if self.image_url:
+            return self.image_url
         if self.image:
             return self.image.url
-        return self.image_url
+        return None
+
 
     @property
     def rating(self):
