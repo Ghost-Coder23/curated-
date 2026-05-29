@@ -50,11 +50,16 @@ class Product(models.Model):
 
         Priority:
         1) If an explicit `image_url` is set (typically remote URL), use it.
-        2) Otherwise, if `image` (ImageField) is set, serve via MEDIA.
+        2) If `image` is set and is a URL (starts with http:// or https://), use it (legacy data from when image was URLField).
+        3) Otherwise, if `image` (ImageField) is set, serve via MEDIA.
         """
         if self.image_url:
             return self.image_url
         if self.image:
+            # Check if the image value is a legacy URL (stored when image was a URLField)
+            image_str = str(self.image)
+            if image_str.startswith('http://') or image_str.startswith('https://'):
+                return image_str
             return self.image.url
         return None
 
